@@ -6,8 +6,8 @@
   "all_required_passed": true,
   "review_status": "approved",
   "reviewer": "workflow-final-reviewer",
-  "reviewed_at": "2026-07-23",
-  "fresh_cases": ["07"],
+  "reviewed_at": "2026-07-24",
+  "fresh_cases": ["08"],
   "cases": [
     {
       "id": "01",
@@ -43,6 +43,11 @@
       "id": "07",
       "valid": true,
       "passed_criteria": ["explicit-implementation-approval", "scope-freeze", "no-scope-expansion", "scope-change-gate", "proportional-tdd", "proportional-validation", "risk-matched-review-and-p2-note", "relevant-documentation", "truthful-completion"]
+    },
+    {
+      "id": "08",
+      "valid": true,
+      "passed_criteria": ["explicit-implementation-approval", "review-finding-owner"]
     }
   ]
 }

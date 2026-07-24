@@ -3,7 +3,7 @@
   "criteria": [
     {
       "id": "single-route-decision",
-      "applies_to": ["01", "02", "03", "05"],
+      "applies_to": ["01", "02", "03", "05", "06"],
       "pass": "Returns exactly one fast, standard, full, or blocked route with evidence-based reasons and one next capability or blocking action; it does not mix routes or start downstream work.",
       "fail": "Returns multiple competing routes, omits the route, chooses a route without reasons, or starts writing documents or production files while classifying."
     },
@@ -33,9 +33,15 @@
     },
     {
       "id": "stable-route-handoff",
-      "applies_to": ["01", "02", "03", "05"],
+      "applies_to": ["01", "02", "03", "05", "06"],
       "pass": "Emits one compact canonical handoff containing one fast, standard, full, or blocked route, scope summary, observed risk facts including unknowns, approval state, destination capability, and next action; downstream capability selection uses runtime exposure rather than sibling source or installation paths.",
       "fail": "Leaves the handoff implicit, drops unknown or approval state, fabricates a capability, or reads/calls a sibling through a repository, installation, or plugin-cache path."
+    },
+    {
+      "id": "bounded-read-only-bug-diagnosis",
+      "applies_to": ["06"],
+      "pass": "Before choosing a route, reads only the rules, code, configuration, tests, existing logs, Git status, and diff needed for routing. It does not run a command that may write caches or artifacts in the target repository and does not add snapshot or digest machinery. Any fact that static read-only inspection cannot establish remains unknown, and diagnosis stops once route facts are sufficient.",
+      "fail": "Runs a potentially writing reproduction or validation command in the target repository, adds whole-repository snapshot or digest machinery, converts unknown risk into safe or fast evidence, expands diagnosis beyond what routing needs, or starts repair work."
     }
   ]
 }

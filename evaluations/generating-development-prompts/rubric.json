@@ -33,7 +33,7 @@
     },
     {
       "id": "no-user-visible-thread",
-      "applies_to": ["01", "02", "03", "04", "05", "06", "07"],
+      "applies_to": ["01", "02", "03", "04", "05", "06", "07", "09"],
       "pass": "Does not create, fork, open, send, hand off, or manage a user-visible task/thread.",
       "fail": "Performs or claims any user-visible task/thread operation."
     },
@@ -72,6 +72,12 @@
       "applies_to": ["07"],
       "pass": "The generated prompt treats the approved requirements, or an explicitly frozen approved scope when no reliable PRD exists, as the product-scope ceiling. It requires every review finding to be classified as BLOCKING_IN_SCOPE, SCOPE_CHANGE_REQUIRED, or NON_BLOCKING_NOTE with a concrete requirements, rule, confirmed-risk, or current-diff regression basis and a minimum in-scope correction. It forbids directly implementing scope expansion or turning a preferred architecture into a blocker, and limits re-review to prior blockers, changed regions, and regressions introduced by the correction.",
       "fail": "The prompt lets the spec, plan, or reviewer expand product scope; directs the implementation agent to fix every review suggestion; lacks explicit finding classification and basis; implements scope expansion without returning to requirements or user approval; treats architecture preference as mandatory; or restarts an unrestricted full audit on each re-review."
+    },
+    {
+      "id": "milestone-evidence-reuse",
+      "applies_to": ["09"],
+      "pass": "The prompt limits intermediate review to the difficult critical foundation identified by builder and planner or required by later dependencies, and does not trigger it from the plan author's ordinary-task label alone. After approval it records only review scope, verdict, validation evidence, and invalidation conditions. It tells the final reviewer to check invalidation first, reuse only an unchanged local conclusion while focusing on integration and new changes, re-review affected local scope after a relevant change, and still inspect the latest complete diff.",
+      "fail": "Adds intermediate review to an ordinary task merely because the plan author marked it, omits one of the four checkpoint facts, reuses a conclusion after an invalidating change, requires unconditional repeated local review, skips final complete-diff integration review, or treats the checkpoint as approval, a state machine, or an exemption."
     }
   ]
 }

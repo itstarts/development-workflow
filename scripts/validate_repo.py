@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Optional, Sequence
+from typing import Iterable, Optional, Sequence
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -927,13 +927,15 @@ def validate_creation_only_freshness(
 def validate_skill_freshness(
     skill_name: str,
     entry: dict[str, str],
+    worktree_available: bool,
+    paths: set[str],
     require_freshness: bool,
     errors: list[str],
     messages: list[str],
 ) -> None:
     if entry["stage"] == "baseline-only":
         return
-    if not git_worktree_available():
+    if not worktree_available:
         message = f"{skill_name}: freshness unverified-non-git"
         if require_freshness:
             errors.append(message)
@@ -941,7 +943,6 @@ def validate_skill_freshness(
             messages.append(message)
         return
 
-    paths = changed_paths()
     if entry["evidence_profile"] in {
         "creation-plus-current-red",
         "imported-plus-current-red",
@@ -959,9 +960,17 @@ def validate_skill_freshness(
     validate_creation_only_freshness(skill_name, paths, errors, messages)
 
 
+def normalize_targets(value: Optional[Iterable[str]]) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    return list(value)
+
+
 def validate(
-    evidence_only: Optional[str] = None,
-    reviewed_skill: Optional[str] = None,
+    evidence_only: Optional[Iterable[str]] = None,
+    reviewed_skill: Optional[Iterable[str]] = None,
     require_freshness: bool = False,
     freshness_messages: Optional[list[str]] = None,
 ) -> list[str]:
@@ -1003,38 +1012,57 @@ def validate(
 
     skills_root = ROOT / "skills"
     registry = load_evaluation_registry(errors)
-    target_skill = evidence_only or reviewed_skill
-    if target_skill is not None:
+    evidence_only_targets = normalize_targets(evidence_only)
+    reviewed_skill_targets = normalize_targets(reviewed_skill)
+    target_modes = {
+        **{name: "evidence-only" for name in evidence_only_targets},
+        **{name: "reviewed-skill" for name in reviewed_skill_targets},
+    }
+    selected_targets = set(target_modes)
+    for target_skill, target_mode in target_modes.items():
         entry = registry.get(target_skill)
         if entry is None or not (
             entry.get("evaluation_mode") == "managed"
             or entry.get("evidence_profile") == "imported-plus-current-red"
         ):
             errors.append(f"{target_skill}: target has no current evidence profile")
-        elif evidence_only is not None and entry.get("stage") != "implemented":
+        elif target_mode == "evidence-only" and entry.get("stage") != "implemented":
             errors.append(f"{target_skill}: evidence-only requires implemented stage")
-        elif reviewed_skill is not None and entry.get("stage") != "review-approved":
+        elif target_mode == "reviewed-skill" and entry.get("stage") != "review-approved":
             errors.append(f"{target_skill}: reviewed-skill requires review-approved stage")
 
-    for skill_name, entry in registry.items():
-        has_current_evidence = (
+    active_evidence = [
+        (skill_name, entry)
+        for skill_name, entry in registry.items()
+        if (
             entry["evaluation_mode"] == "managed"
             or entry["evidence_profile"] == "imported-plus-current-red"
         )
-        if not has_current_evidence:
-            continue
-        if target_skill is not None and skill_name != target_skill:
-            continue
+        and (not selected_targets or skill_name in selected_targets)
+    ]
+    needs_git_facts = any(
+        entry["stage"] != "baseline-only" for _, entry in active_evidence
+    )
+    worktree_available = git_worktree_available() if needs_git_facts else False
+    paths = changed_paths() if worktree_available else set()
+
+    for skill_name, entry in active_evidence:
         validate_managed_evaluation(
             skill_name,
             entry["evidence_profile"],
             entry["stage"],
-            evidence_only == skill_name,
+            target_modes.get(skill_name) == "evidence-only",
             errors,
             require_creation_evidence=entry["evaluation_mode"] == "managed",
         )
         validate_skill_freshness(
-            skill_name, entry, require_freshness, errors, messages
+            skill_name,
+            entry,
+            worktree_available,
+            paths,
+            require_freshness,
+            errors,
+            messages,
         )
 
     evaluation_dirs = {
@@ -1129,11 +1157,17 @@ def validate(
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    target = parser.add_mutually_exclusive_group()
-    target.add_argument("--evidence-only")
-    target.add_argument("--reviewed-skill")
+    parser.add_argument("--evidence-only", action="append", default=[])
+    parser.add_argument("--reviewed-skill", action="append", default=[])
     parser.add_argument("--require-freshness", action="store_true")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    all_targets = [*args.evidence_only, *args.reviewed_skill]
+    duplicates = sorted(
+        name for name in set(all_targets) if all_targets.count(name) > 1
+    )
+    if duplicates:
+        parser.error("duplicate target: " + ", ".join(duplicates))
+    return args
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

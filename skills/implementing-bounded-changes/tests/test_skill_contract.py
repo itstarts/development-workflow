@@ -71,6 +71,27 @@ class ImplementingBoundedChangesContractTests(unittest.TestCase):
         self.assertIn("explicit user approval", skill)
         self.assertIn("reviewer suggestions", skill)
 
+    def test_minimum_slice_stops_over_design_before_production_writes(self):
+        skill = read_skill().casefold()
+
+        for phrase in (
+            "first-release essentials",
+            "explicitly deferred items",
+            "expected files or modules",
+            "additional persistent state or state machine",
+            "second parallel abstraction or implementation path",
+            "page or flow outside the approved acceptance scenarios",
+            "exceeds the expected files or modules",
+            "stop before production writes",
+            "minimum alternative",
+            "explicit user approval",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, skill)
+
+        self.assertIn("conversation", skill)
+        self.assertIn("do not create", skill)
+
     def test_behavior_changes_use_red_green_without_manufactured_tests(self):
         skill = read_skill().casefold()
 
@@ -223,6 +244,24 @@ class ImplementingBoundedChangesContractTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assertIn(field, skill)
         self.assertIn("unrelated pre-existing failures", skill)
+
+    def test_review_findings_require_exactly_one_owner_without_changing_p2_boundary(self):
+        review = read_review_section()
+
+        for required in (
+            "exactly one handling owner",
+            "`builder`",
+            "`planner`",
+            "`user`",
+            "`record-only`",
+            "owner assignment does not change",
+            "finding classification",
+            "priority label",
+            "ordinary p2 recommendation",
+            "fix only `blocking_in_scope` findings",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, review)
 
 
 if __name__ == "__main__":

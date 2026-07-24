@@ -833,6 +833,62 @@ class CreatingSpecsAndPlansContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
 
+    def test_standard_approval_preserves_separate_implementation_authority(self):
+        text = (
+            read("SKILL.md")
+            + read("references/document-contracts.md")
+            + read("references/review-and-handoff.md")
+        ).casefold()
+
+        for required in (
+            "approve the current spec only",
+            "approve the current spec and separately authorize implementation",
+            "no default choice",
+            "separate post-plan user decision",
+            "keep the decision in the current conversation",
+            "do not add a new document field",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
+        self.assertNotIn("sha256", text)
+        self.assertNotIn("approval envelope", text)
+
+    def test_review_findings_require_exactly_one_owner(self):
+        review = read("references/review-and-handoff.md").casefold()
+
+        for required in (
+            "exactly one handling owner",
+            "`builder`",
+            "`planner`",
+            "`user`",
+            "`record-only`",
+            "owner assignment does not change",
+            "finding classification",
+            "review verdict",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, review)
+
+    def test_milestone_review_creates_only_a_lightweight_checkpoint(self):
+        text = (
+            read("references/document-contracts.md")
+            + read("assets/plan-template.md")
+        ).casefold()
+
+        for required in (
+            "builder and planner both identify",
+            "lightweight checkpoint",
+            "review scope",
+            "verdict",
+            "validation evidence",
+            "invalidation conditions",
+            "latest complete diff",
+            "do not create a repository checkpoint state machine",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
 
 if __name__ == "__main__":
     unittest.main()

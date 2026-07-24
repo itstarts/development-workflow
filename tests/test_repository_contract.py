@@ -475,7 +475,7 @@ class RepositoryContractTests(unittest.TestCase):
                     if case_id
                     not in {
                         "09", "10", "11", "12", "13", "14", "15", "16",
-                        "17", "18", "19", "20", "21",
+                        "17", "18", "19", "20", "21", "22",
                     }
                 ]
             rubric["criteria"] = [
@@ -501,6 +501,7 @@ class RepositoryContractTests(unittest.TestCase):
                 "19-localized-prd-write-reconciliation.md",
                 "20-routed-standard-prd-handoff.md",
                 "21-approved-baseline-increment.md",
+                "22-review-finding-owner.md",
             ):
                 (target / "cases" / case_name).unlink()
             shutil.rmtree(target / "green")
@@ -2272,6 +2273,49 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("连续 dirty 后序", workflow)
         self.assertNotIn("要求完整 worktree evidence bundle", workflow)
 
+    def test_reviewer_roles_require_one_owner_without_changing_finding_semantics(self):
+        for role_name in (
+            "skill-reviewer",
+            "final-reviewer",
+            "workflow-final-reviewer",
+        ):
+            with self.subTest(role=role_name):
+                text = (
+                    ROOT / ".codex" / "agents" / f"{role_name}.toml"
+                ).read_text(encoding="utf-8").casefold()
+                for required in (
+                    "处理对象",
+                    "builder",
+                    "planner",
+                    "user",
+                    "record-only",
+                    "唯一",
+                    "不改变 finding 分类",
+                    "不改变 verdict",
+                ):
+                    self.assertIn(required, text)
+
+    def test_reviewer_roles_accept_only_lightweight_uninvalidated_checkpoints(self):
+        for role_name in (
+            "skill-reviewer",
+            "final-reviewer",
+            "workflow-final-reviewer",
+        ):
+            with self.subTest(role=role_name):
+                text = (
+                    ROOT / ".codex" / "agents" / f"{role_name}.toml"
+                ).read_text(encoding="utf-8").casefold()
+                for required in (
+                    "轻量 checkpoint",
+                    "评审范围",
+                    "结论",
+                    "验证证据",
+                    "失效条件",
+                    "先判断是否失效",
+                    "最新完整 diff",
+                    "只触发中间评审",
+                ):
+                    self.assertIn(required, text)
 
 if __name__ == "__main__":
     unittest.main()

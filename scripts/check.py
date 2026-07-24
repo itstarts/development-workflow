@@ -187,21 +187,13 @@ def build_checks(
             )
         )
     else:
+        repository_argv = [python, "scripts/validate_repo.py"]
         for name in targets:
             stage = registry[name]["stage"]
             target_flag = "--evidence-only" if stage == "implemented" else "--reviewed-skill"
-            checks.append(
-                Check(
-                    f"repository-validator:{name}",
-                    (
-                        python,
-                        "scripts/validate_repo.py",
-                        target_flag,
-                        name,
-                        "--require-freshness",
-                    ),
-                )
-            )
+            repository_argv.extend((target_flag, name))
+        repository_argv.append("--require-freshness")
+        checks.append(Check("repository-validator:batch", tuple(repository_argv)))
 
     for name in targets:
         checks.append(

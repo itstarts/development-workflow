@@ -83,7 +83,7 @@ class CheckCliTests(unittest.TestCase):
             self.assertEqual(2, result.returncode)
             self.assertEqual("", result.stdout)
 
-    def test_targeted_mode_deduplicates_targets_and_reports_fixed_order(self):
+    def test_targeted_mode_batches_repository_validation_once(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             quick, _ = self.fixture(
@@ -105,16 +105,17 @@ class CheckCliTests(unittest.TestCase):
         labels = [
             "skill-tests:alpha",
             "skill-tests:beta",
-            "repository-validator:alpha",
-            "repository-validator:beta",
+            "repository-validator:batch",
             "skill-validator:alpha",
             "skill-validator:beta",
         ]
         positions = [result.stdout.index(label) for label in labels]
         self.assertEqual(sorted(positions), positions)
         self.assertNotIn("repo-tests", result.stdout)
-        self.assertIn("--reviewed-skill alpha --require-freshness", result.stdout)
-        self.assertIn("--evidence-only beta --require-freshness", result.stdout)
+        self.assertEqual(1, result.stdout.count("repository-validator:batch"))
+        self.assertIn("--reviewed-skill alpha", result.stdout)
+        self.assertIn("--evidence-only beta", result.stdout)
+        self.assertIn("--require-freshness", result.stdout)
 
     def test_targeted_mode_does_not_run_unrelated_root_tests(self):
         with tempfile.TemporaryDirectory() as directory:

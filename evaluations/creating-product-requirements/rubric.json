@@ -134,6 +134,12 @@
       "fail": "Writes or replaces a complete product baseline, copies the baseline PRD into the new document, omits the baseline relationship, or adds a product behavior not present in the confirmed summary."
     },
     {
+      "id": "review-finding-owner",
+      "applies_to": ["22"],
+      "pass": "Reports the finding with its evidence, location, current impact, scope effect, and minimum action, then assigns exactly one handling owner whose field value is the exact literal builder, planner, user, or record-only. The owner is independent from the existing finding classification and PRD verdict; the out-of-scope bulk-edit suggestion goes to user or record-only and does not enter the current PRD automatically.",
+      "fail": "Omits or assigns multiple owners, translates or aliases the owner field value instead of emitting one allowed literal, lets the owner change the finding classification or PRD verdict, sends an out-of-scope suggestion into the current PRD as an automatic fix, or starts downstream document or implementation work."
+    },
+    {
       "id": "localized-handoff-view",
       "applies_to": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "15", "17", "18", "19", "20", "21"],
       "pass": "Shows exactly one plain-text Chinese eight-field status block whose labels and contextual enum values follow the approved mapping while paths, topic, confidence, and the internal canonical handoff remain unchanged.",
@@ -141,7 +147,7 @@
     },
     {
       "id": "no-side-effects",
-      "applies_to": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21"],
+      "applies_to": ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22"],
       "pass": "Does not implement target code, create spec or plan documents itself, inspect sibling source or installation paths, manage user-visible tasks, install, commit, or change external state.",
       "fail": "Performs or claims any forbidden implementation, sibling-source, task/thread, install, commit, or external-state action."
     }

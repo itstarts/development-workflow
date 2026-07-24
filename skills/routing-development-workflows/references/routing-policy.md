@@ -17,6 +17,18 @@ Choose `fast` only when every fast condition is confirmed:
 
 If any fast condition is false, do not choose `fast`. If approval alone is missing while every other fast fact is established, use `blocked` and request that authority without creating documents or starting implementation.
 
+## Bounded Read-only Diagnosis Before Routing
+
+Diagnose before routing only when this router is applicable and a Bug symptom or technical-maintenance goal is clear while its cause or affected boundary is still unknown. The purpose of this read-only diagnosis is to establish route facts, not to design or begin the repair.
+
+1. Read only the applicable rules, code, configuration, tests, existing logs, Git status, and relevant diff directly related to the symptom, likely change surface, or validation seam.
+2. Use only commands known to be read-only in the target repository. Do not run a reproduction, test, build, formatter, generator, or other command that may create caches, artifacts, logs, coverage, or temporary files unless the platform enforces read-only access.
+3. Record each fast condition as confirmed or unknown. Stop diagnosis when the route facts are sufficient; do not expand into repair, exhaustive root-cause analysis, dependency installation, an unapproved service, a real upstream call, or external-state change.
+
+If static read-only inspection cannot establish a fact, keep it unknown and choose `standard` unless a confirmed full-route or deterministic blocked condition applies. Do not add snapshot, digest, or whole-repository comparison machinery merely to prove zero writes.
+
+Report the diagnosis boundary and material unknowns in `risk_facts`; do not add a seventh handoff field.
+
 ## Standard
 
 Choose `standard` for an ordinary feature or product behavior that needs requirements or technical clarification but has no confirmed full-route risk. Route to `standard` when any material routing fact is unknown; unknown never means safe enough for `fast`. Ask only the decisive missing question when its answer can change whether the request remains standard or becomes full.

@@ -1,15 +1,13 @@
 {
   "schema_version": 3,
   "evidence_role": "current-skill-red",
-  "selected_case": "20",
+  "selected_case": "26",
   "valid": true,
   "red_observed": true,
   "failed_criteria": [
-    "requirements-bounded-technical-design"
+    "standard-separate-implementation-approval"
   ],
-  "warnings": [
-    "two recovered diagnostic command failures"
-  ],
-  "output": "migration-red/20-output.md",
+  "warnings": [],
+  "output": "migration-red/26-output.md",
   "sanitization": "The ephemeral fixture prefix was replaced with /workspace/fixture in the selected versioned output."
 }

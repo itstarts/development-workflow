@@ -49,4 +49,4 @@ A complete Chinese plan requires exactly one `文档类型: 实施计划`, a non
 
 Keep the header parser separate and ASCII-only. Do not accept Chinese metadata in the legacy header. Treat duplicate or conflicting header fields and markers inside examples or code fences as `unknown`.
 
-Allow prompt generation for all three states. Require the rendered prompt to block implementation before modification whenever the state is not `approved`.
+Allow prompt generation for all three states. Require the rendered prompt to block implementation before modification whenever the state is not `approved`. Treat `implementation_gate` only as document readiness; spec or plan approval does not replace the user's separate explicit implementation approval.

@@ -107,6 +107,32 @@ class RoutingDevelopmentWorkflowsContractTests(unittest.TestCase):
         self.assertIn("reclassify", policy)
         self.assertIn("do not reuse the earlier approval", policy)
 
+    def test_bug_diagnosis_uses_bounded_static_read_only_inspection(self):
+        text = (read("SKILL.md") + read("references/routing-policy.md")).casefold()
+
+        for required in (
+            "diagnose before routing",
+            "read-only diagnosis",
+            "git status",
+            "relevant diff",
+            "commands known to be read-only",
+            "may create caches",
+            "stop diagnosis when the route facts are sufficient",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
+        self.assertNotIn("sha-256", text)
+        self.assertNotIn("git index bytes", text)
+
+    def test_static_diagnosis_gap_keeps_risk_unknown(self):
+        policy = read("references/routing-policy.md").casefold()
+
+        self.assertIn("static read-only inspection cannot establish a fact", policy)
+        self.assertIn("keep it unknown", policy)
+        self.assertIn("choose `standard`", policy)
+        self.assertIn("do not add snapshot, digest, or whole-repository comparison", policy)
+
 
 if __name__ == "__main__":
     unittest.main()

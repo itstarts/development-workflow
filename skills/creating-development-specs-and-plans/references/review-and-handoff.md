@@ -18,7 +18,11 @@ The standard route uses one technical package. Create the complete spec and plan
 
 After the user approves the unchanged package-reviewed spec, update its approval metadata and synchronize the plan metadata to `技术规格用户批准: 已批准`. This metadata-only synchronization does not invalidate the package review. A material spec change invalidates spec review, spec user approval, and plan review; a material plan-only change invalidates plan review only.
 
+After standard package approval, present exactly two choices with no default choice: `approve the current spec only`, or `approve the current spec and separately authorize implementation` of the current reviewed plan. A request to choose, silence, an earlier approval, or reviewer approval is not a selection. The first choice approves only the design; the second also records explicit implementation approval for the current reviewed scope.
+
 The full route remains sequential. Use a spec reviewer first; the user approves that reviewed spec before creating the plan. Then dispatch a separate plan reviewer.
+
+After full-route plan review passes, request implementation approval as a separate post-plan user decision. Spec approval never substitutes for it. Keep the decision in the current conversation and handoff text; do not add a new document field, envelope, digest, or persistent approval state.
 
 ## Review Scope and Finding Contract
 
@@ -31,6 +35,8 @@ Classify each finding as exactly one of:
 - `NON_BLOCKING_NOTE`: an optional improvement, preference, or residual observation that is useful to retain but is not required for the current approval.
 
 Every finding must state its classification, precise basis and locator, current evidence and impact, minimum in-scope correction when applicable, and scope effect. A blocking basis must map to the approved PRD acceptance criteria or non-goals, a confirmed risk, an applicable rule, or a regression caused by the current candidate. A preferred architecture, generic hardening idea, speculative failure, or broader test strategy is not a blocker without that mapping. Do not fix every finding; fix only justified `BLOCKING_IN_SCOPE` findings and report the other classifications without silently expanding the candidate.
+
+Every finding also has exactly one handling owner in a `处理对象` field whose exact value is `builder`, `planner`, `user`, or `record-only`. Use `builder` for current approved implementation, tests, or implementation documentation; `planner` for PRD, spec, plan, prompt, or review-input changes; `user` for a scope decision, approval, or authoritative fact only the user can provide; and `record-only` when no current action exists. Owner assignment does not change finding classification, priority, or review verdict and never grants permission. P0, P1, and P2 all retain the same evidence and scope requirements.
 
 The first review checks the complete current candidate. Re-review by the same reviewer checks prior blocking findings, changed regions, and regressions caused by the correction. A new blocker is allowed only for a regression introduced by the correction or a direct overlooked violation of the approved PRD or applicable rule; state why it was not identified previously. Do not restart an unrestricted or speculative full audit on every repair cycle.
 

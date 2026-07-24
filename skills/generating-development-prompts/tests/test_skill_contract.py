@@ -351,6 +351,66 @@ class SkillContractTests(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, policy)
 
+    def test_spec_approval_does_not_imply_implementation_approval(self):
+        text = (
+            read("SKILL.md")
+            + read("references/discovery-policy.md")
+            + read("references/session-routing-policy.md")
+            + read("assets/development-prompt.md")
+        ).casefold()
+
+        for required in (
+            "two separate user decisions",
+            "explicit implementation approval",
+            "does not itself authorize writing",
+            "不等于授权开始写代码",
+            "不得从 spec、plan、评审通过或历史批准中推断",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
+        self.assertNotIn("sha256", text)
+        self.assertNotIn("approval envelope", text)
+
+    def test_prompt_requires_owner_and_lightweight_checkpoint(self):
+        text = (read("SKILL.md") + read("assets/development-prompt.md")).casefold()
+
+        for required in (
+            "exactly one handling owner",
+            "builder",
+            "planner",
+            "user",
+            "record-only",
+            "builder 与 planner 都确认",
+            "轻量 checkpoint",
+            "评审范围",
+            "结论",
+            "验证证据",
+            "失效条件",
+            "最终评审先核对失效条件",
+            "只重审受影响局部",
+            "latest complete diff",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
+    def test_intermediate_review_requires_consensus_or_dependency(self):
+        skill = read("SKILL.md").casefold()
+        prompt = read("assets/development-prompt.md")
+        workflow = (ROOT.parents[1] / "docs" / "workflow.md").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("builder and planner both identify", skill)
+        self.assertIn("applicable user or project rules", skill)
+        self.assertNotIn("approved plan explicitly identifies", skill)
+        self.assertNotIn("只有计划明确标记", prompt)
+        self.assertNotIn("计划显式声明", workflow)
+        for text in (prompt, workflow):
+            with self.subTest(text=text[:40]):
+                self.assertIn("builder 与 planner 都确认", text)
+                self.assertIn("后续任务依赖尚未验证的关键基础", text)
+
 
 if __name__ == "__main__":
     unittest.main()
