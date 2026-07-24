@@ -30,6 +30,9 @@ Use repository evidence to confirm the actual change surface. Do not turn a boun
 Record a concise scope card in the conversation before the first write:
 
 - approved goal and observable acceptance result;
+- first-release essentials needed to satisfy that result;
+- explicitly deferred items that are not needed for the first release;
+- expected files or modules;
 - change points expected to be touched;
 - implementation approach already agreed or supported by repository evidence;
 - non-goals and adjacent behavior that must remain unchanged;
@@ -39,6 +42,8 @@ Record a concise scope card in the conversation before the first write:
 If these facts are already explicit and consistent, restate them and continue without asking the user to approve the same scope again. Ask only when a missing answer could materially alter behavior, design, contracts, validation, or documentation.
 
 Do not create a PRD, technical spec, implementation plan, progress document, or other planning artifact solely for this bounded task. Follow an existing repository requirement when it explicitly mandates one.
+
+Keep this minimum slice in the conversation. Do not create another artifact, status model, or tool to track it.
 
 ### 3. Enforce the Scope-Change Gate
 
@@ -53,6 +58,15 @@ Stop before making that change and request explicit user approval when implement
 Do not disguise expansion as cleanup, consistency, future-proofing, reuse, hardening, or an implementation detail. Local, reversible details may follow an established repository pattern only when they preserve the approved behavior and boundary.
 
 Apply the same gate to reviewer suggestions. Record out-of-scope reviewer suggestions separately; do not implement them without approval.
+
+Also stop before production writes and show the user the reason plus the minimum alternative when implementation would introduce any of these over-design triggers without an approved acceptance need:
+
+- an additional persistent state or state machine;
+- a second parallel abstraction or implementation path for the same behavior;
+- a page or flow outside the approved acceptance scenarios;
+- work that exceeds the expected files or modules, crosses a shared contract, or reaches a new high-risk boundary.
+
+Resume only after explicit user approval of the revised minimum slice.
 
 ### 4. Implement the Smallest Vertical Change
 
@@ -105,6 +119,8 @@ When independent review is not required, inspect the latest complete diff after 
 When review is required, ask one implementation-independent reviewer to inspect the latest complete diff after implementation, documentation updates, and focused validation. Require the reviewer to check correctness, regression risk, scope adherence, validation sufficiency, and documentation consistency. Do not require per-slice or per-task review for a bounded change.
 
 Classify every finding as `BLOCKING_IN_SCOPE`, `SCOPE_CHANGE_REQUIRED`, or `NON_BLOCKING_NOTE`. A `BLOCKING_IN_SCOPE` finding must cite approved acceptance, an existing contract, an applicable rule, a current regression, or a concrete high-risk correctness failure, then give the evidence and minimum in-scope fix. Use `SCOPE_CHANGE_REQUIRED` when resolution would expand the frozen scope, and `NON_BLOCKING_NOTE` for optional improvement. A priority label alone does not make a finding blocking. For an ordinary P2 recommendation without blocking evidence, record it as `NON_BLOCKING_NOTE` or `SCOPE_CHANGE_REQUIRED` and do not enter the automatic repair-and-review loop.
+
+For every finding, report evidence, location, impact, scope effect, minimum action, and exactly one handling owner under a `处理对象` field. Its exact value is `builder`, `planner`, `user`, or `record-only`: `builder` owns an authorized implementation/test/documentation correction, `planner` owns a planning artifact, `user` owns a required choice or expanded-scope approval, and `record-only` means no current action. Owner assignment does not change finding classification, P0/P1/P2 priority, review verdict, or authority. It cannot send `SCOPE_CHANGE_REQUIRED` or `NON_BLOCKING_NOTE` into the repair loop. Continue to fix only `BLOCKING_IN_SCOPE` findings.
 
 Fix only `BLOCKING_IN_SCOPE` findings, re-run affected validation, and have the same reviewer re-check the updated diff. A changed diff invalidates the prior approval. Non-blocking findings do not prevent `APPROVED`.
 

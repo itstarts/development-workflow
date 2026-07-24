@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "evidence_role": "current-skill-red",
-  "selected_case": "07",
+  "selected_case": "09",
   "valid": true,
   "red_observed": true,
   "failed_criteria": [
-    "requirements-bounded-review-prompt"
+    "milestone-evidence-reuse"
   ],
   "warnings": [
-    "one recovered diagnostic command failure"
+    "two recovered diagnostic command failures"
   ],
-  "output": "migration-red/07-output.md",
-  "sanitization": "The ephemeral fixture prefix was replaced with /workspace/fixture in the selected versioned output."
+  "output": "migration-red/09-output.md",
+  "sanitization": "Machine-local fixture paths were omitted from the selected versioned output."
 }

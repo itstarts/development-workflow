@@ -662,6 +662,19 @@ class EvidenceFreshnessTests(unittest.TestCase):
         target = "routing-development-workflows"
         with tempfile.TemporaryDirectory() as directory:
             root = copy_repository(Path(directory))
+            registry_path = root / "evaluations" / "registry.json"
+            registry = json.loads(registry_path.read_text(encoding="utf-8"))
+            registry["skills"][target]["evidence_profile"] = "creation-only"
+            registry["skills"][target]["stage"] = "review-approved"
+            write_json(registry_path, registry)
+            green_path = root / "evaluations" / target / "green" / "result.json"
+            green = json.loads(green_path.read_text(encoding="utf-8"))
+            green.update(
+                review_status="approved",
+                reviewer="fixture-reviewer",
+                reviewed_at="2026-07-24",
+            )
+            write_json(green_path, green)
             git(root, "init", "-q")
             git(root, "add", ".")
             git(root, "commit", "-qm", "fixture baseline")
@@ -677,7 +690,79 @@ class EvidenceFreshnessTests(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertIn("upgrade to a current-red profile", result.stderr)
 
-    def test_stage_target_flags_are_mutually_exclusive(self):
+    def test_upgraded_routing_profile_uses_current_red_freshness_contract(self):
+        target = "routing-development-workflows"
+        with tempfile.TemporaryDirectory() as directory:
+            root = copy_repository(Path(directory))
+            registry_path = root / "evaluations" / "registry.json"
+            registry = json.loads(registry_path.read_text(encoding="utf-8"))
+            registry["skills"][target]["evidence_profile"] = "creation-plus-current-red"
+            registry["skills"][target]["stage"] = "implemented"
+            write_json(registry_path, registry)
+            green_path = root / "evaluations" / target / "green" / "result.json"
+            green = json.loads(green_path.read_text(encoding="utf-8"))
+            green["review_status"] = "pending"
+            green.pop("reviewer", None)
+            green.pop("reviewed_at", None)
+            write_json(green_path, green)
+            git(root, "init", "-q")
+            git(root, "add", ".")
+            git(root, "commit", "-qm", "current-red fixture baseline")
+            production = root / "skills" / target / "SKILL.md"
+            production.write_text(
+                production.read_text(encoding="utf-8") + "\nproduction changed\n",
+                encoding="utf-8",
+            )
+
+            result = run_validator(
+                root, "--evidence-only", target, "--require-freshness"
+            )
+
+        self.assertEqual(1, result.returncode)
+        self.assertNotIn("upgrade to a current-red profile", result.stderr)
+        self.assertNotIn("target has no current evidence profile", result.stderr)
+        self.assertIn("worktree evidence bundle", result.stderr)
+
+    def test_stage_target_flags_are_repeatable_and_can_mix(self):
+        try:
+            args = VALIDATE_REPO.parse_args(
+                [
+                    "--evidence-only",
+                    "alpha",
+                    "--reviewed-skill",
+                    "beta",
+                    "--evidence-only",
+                    "gamma",
+                    "--require-freshness",
+                ]
+            )
+        except SystemExit as error:
+            self.fail(f"repeatable mixed target interface is missing: {error}")
+
+        self.assertEqual(["alpha", "gamma"], args.evidence_only)
+        self.assertEqual(["beta"], args.reviewed_skill)
+        self.assertTrue(args.require_freshness)
+
+    def test_multi_target_validation_reads_shared_git_facts_once(self):
+        targets = [
+            "creating-product-requirements",
+            "generating-development-prompts",
+        ]
+
+        with mock.patch.object(
+            VALIDATE_REPO, "git_worktree_available", return_value=True
+        ) as worktree_available, mock.patch.object(
+            VALIDATE_REPO, "changed_paths", return_value=set()
+        ) as changed:
+            VALIDATE_REPO.validate(
+                evidence_only=targets,
+                require_freshness=True,
+            )
+
+        self.assertEqual(1, worktree_available.call_count)
+        self.assertEqual(1, changed.call_count)
+
+    def test_duplicate_stage_target_is_rejected(self):
         result = run_validator(
             ROOT,
             "--evidence-only",
@@ -687,6 +772,7 @@ class EvidenceFreshnessTests(unittest.TestCase):
             "--require-freshness",
         )
         self.assertEqual(2, result.returncode)
+        self.assertIn("duplicate target", result.stderr)
 
 
 if __name__ == "__main__":

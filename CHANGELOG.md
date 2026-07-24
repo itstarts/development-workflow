@@ -2,6 +2,37 @@
 
 本项目遵循语义化版本。六个 skill 共享 plugin 版本；每个版本分别记录 skill 与集成契约变化。
 
+## 0.1.5 - 2026-07-24
+
+### routing-development-workflows
+
+- Bug 请求在路由前先做有限、只读的静态诊断；根因或风险仍未知时进入 `standard`，不通过运行可能写缓存的测试或创建快照来猜测快速路径。
+
+### creating-product-requirements
+
+- 独立评审 finding 增加唯一处理对象 `builder | planner | user | record-only`；处理对象只负责定向，不改变 finding 分类、P0/P1/P2、verdict 或范围权限。
+
+### creating-development-specs-and-plans
+
+- `standard` 技术包评审通过后，把“只批准当前 spec”和“批准当前 spec 并单独授权实施”作为两个无默认值选择，避免从技术规格批准推断实施授权。
+- plan 模板只在 builder 与 planner 对关键段落形成高难度或高风险共识，或后续任务依赖未验证基础时设置中间评审；通过后仅记录四项轻量 checkpoint。
+
+### generating-development-prompts
+
+- 生成的实施合同统一 finding owner、批准分离和中间评审边界；plan 单方面标记的普通任务不再触发额外评审。
+- 最终评审先核对 checkpoint 失效条件，未失效时复用局部结论，变化时只重审受影响范围，同时仍检查最新完整 diff。
+
+### implementing-bounded-changes
+
+- scope card 在写代码前明确首版必要项、延后项和预计文件范围；出现额外状态机、第二套抽象、非验收页面或显著超出预计文件范围时暂停并返回范围判断。
+- reviewer finding 使用唯一处理对象，普通 P2 没有当前阻断依据时继续留在修复—复审循环之外。
+
+### Repository
+
+- 多 Skill 定向验证只启动一个 repository validator，并在同一批次内只读取一次共享 Git 工作区事实。
+- 更新三个只读 reviewer 角色、公开工作流、合同测试和脱敏 RED/GREEN 证据；未引入候选 token、批准哈希、统一发布预检、整仓快照或 checkpoint 状态机。
+- 将 plugin manifest、repo marketplace、README、安装指南和安全支持范围同步到 `v0.1.5`。
+
 ## 0.1.4 - 2026-07-23
 
 ### implementing-bounded-changes

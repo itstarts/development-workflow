@@ -4,7 +4,16 @@
 
 Self-review the PRD, then dispatch a fresh read-only reviewer that did not write it. Give the reviewer the request, confirmed requirements-understanding summary, applicable rules, current PRD, and necessary repository evidence without an expected verdict or author defense. For an incremental PRD, also give the reviewer the approved baseline PRD and require checks that the new document identifies the baseline, does not repeat the complete baseline, and contains no product behavior outside the confirmed summary.
 
-Require findings ordered by severity, open questions, verification gaps, and one final verdict. Accept only `APPROVED`, `CHANGES_REQUESTED`, or `BLOCKED`. Fix every finding and re-review the latest file. After `APPROVED`, the main agent records a generic reviewer role and date. Independent approval does not equal user approval; the user explicitly approves the current PRD only after being directed to that reviewed file.
+Require findings ordered by severity, open questions, verification gaps, and one final verdict. Accept only `APPROVED`, `CHANGES_REQUESTED`, or `BLOCKED`. Resolve current-scope PRD defects and re-review the latest file; do not automatically add an out-of-scope suggestion to the PRD. After `APPROVED`, the main agent records a generic reviewer role and date. Independent approval does not equal user approval; the user explicitly approves the current PRD only after being directed to that reviewed file.
+
+Every finding must include its evidence, precise location, current impact, scope effect, minimum action, and exactly one handling owner in a `处理对象` field. The field value is one exact literal:
+
+- `builder`: current approved implementation, tests, or implementation documentation;
+- `planner`: the PRD, specification, plan, prompt, or other planning input;
+- `user`: a scope choice, approval, or authoritative fact only the user can provide;
+- `record-only`: no current action; retain the observation without blocking or dispatching work.
+
+Owner assignment does not change finding classification, priority, or review verdict and does not grant permission. P0, P1, and P2 still require their own evidence and scope basis. An out-of-scope product suggestion is owned by `user` only when a decision is actually needed; otherwise use `record-only`. It never enters the current PRD automatically.
 
 ## State Mapping and Invalidation
 

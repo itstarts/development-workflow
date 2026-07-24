@@ -20,10 +20,11 @@ Otherwise classify the request as exactly one of `fast | standard | full | block
 ## Workflow
 
 1. Read the routing policy completely, then inspect applicable repository rules and only the repository evidence needed to establish route facts. Do not search above the repository root.
-2. Preserve the user's requested outcome and explicit values. Record confirmed implementation approval separately from agreement with analysis, investigation, or design.
-3. Establish the scope summary, observable result, open product or technical choices, repository validation seam, and every observed or unknown risk fact. Never convert an unknown into a favorable absence.
-4. Choose exactly one route. Do not start the downstream capability while facts needed for a safe choice are missing.
-5. Emit exactly one canonical handoff in this order:
+2. For a Bug or technical-maintenance request whose symptom or maintenance goal is clear but whose cause or affected boundary is not, diagnose before routing. Follow the policy's bounded read-only diagnosis contract; otherwise do not add a diagnosis phase.
+3. Preserve the user's requested outcome and explicit values. Record confirmed implementation approval separately from agreement with analysis, investigation, or design.
+4. Establish the scope summary, observable result, open product or technical choices, repository validation seam, and every observed or unknown risk fact. Never convert an unknown into a favorable absence.
+5. Choose exactly one route. Stop diagnosis when the route facts are sufficient, and do not start the downstream capability while facts needed for a safe choice are missing.
+6. Emit exactly one canonical handoff in this order:
 
    ```text
    workflow_route: fast | standard | full | blocked
@@ -34,7 +35,7 @@ Otherwise classify the request as exactly one of `fast | standard | full | block
    next_action: <one action>
    ```
 
-6. Select only a runtime-exposed capability. If the selected capability is unavailable, change the result to `blocked`, retain the classification evidence, and report the capability gap without searching installation paths.
+7. Select only a runtime-exposed capability. If the selected capability is unavailable, change the result to `blocked`, retain the classification evidence, and report the capability gap without searching installation paths.
 
 ## Handoff Boundaries
 
@@ -50,6 +51,7 @@ Otherwise classify the request as exactly one of `fast | standard | full | block
 - Do not create a technical specification.
 - Do not create an implementation plan.
 - Do not modify production files, tests, configuration, documentation, rules, or external state.
+- During read-only diagnosis, do not modify tracked, untracked, or ignored target-repository content, Git state, caches, artifacts, logs, or temporary files.
 - Do not infer implementation approval from a route decision.
 - Do not emit a router handoff for an explicit workflow entry.
 - Do not read sibling skill source, inspect sibling installation directories, depend on plugin-cache paths, or call another skill through a fixed path.

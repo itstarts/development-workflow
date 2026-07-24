@@ -42,11 +42,13 @@ Apply this priority without a score or threshold:
 5. Return `new-session` when the current conversation has unrelated topics, unresolved conflict, substantial context burden, or when scope, risk, complexity, or duration materially benefits from isolation.
 6. Return `current-session` only when the context is complete and consistent, scope is controlled, repository and approvals are clear, and the required permissions, tools, and Agent capabilities are available.
 
+Implementation authority does not choose between the three session routes. A clear current user instruction to implement the current approved scope is sufficient; otherwise request explicit implementation approval before modification. Never infer it from spec approval, plan approval, a review verdict, or approval of another scope. A generated new-session prompt must preserve this same rule.
+
 Every result names the actual evidence that selected it. Do not claim `current-session` without positive evidence.
 
 ## Output Rules
 
-- `current-session`: report the result and reasons, wait for explicit implementation approval, and do not render a prompt.
+- `current-session`: report the result and reasons; continue only with explicit implementation approval for the current scope, otherwise wait; do not render a prompt.
 - `new-session`: report the result and reasons, then render one complete prompt.
 - `blocked`: report the result and cross-session blocker; do not render automatically. A later explicit prompt request may render a prompt that preserves the blocker.
 

@@ -546,6 +546,23 @@ class CreatingProductRequirementsContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
 
+    def test_review_findings_require_exactly_one_owner(self):
+        review = read("references/review-and-handoff.md").casefold()
+
+        for required in (
+            "exactly one handling owner",
+            "`builder`",
+            "`planner`",
+            "`user`",
+            "`record-only`",
+            "owner assignment does not change",
+            "finding classification",
+            "review verdict",
+            "out-of-scope",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, review)
+
 
 if __name__ == "__main__":
     unittest.main()
