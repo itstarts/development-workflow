@@ -2273,6 +2273,71 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("连续 dirty 后序", workflow)
         self.assertNotIn("要求完整 worktree evidence bundle", workflow)
 
+    def test_execution_entries_share_implementation_proportionality_contract(self):
+        bounded = (
+            ROOT / "skills" / "implementing-bounded-changes" / "SKILL.md"
+        ).read_text(encoding="utf-8").casefold()
+        prompt = "\n".join(
+            (
+                (
+                    ROOT / "skills" / "generating-development-prompts" / "SKILL.md"
+                ).read_text(encoding="utf-8"),
+                (
+                    ROOT
+                    / "skills"
+                    / "generating-development-prompts"
+                    / "references"
+                    / "session-routing-policy.md"
+                ).read_text(encoding="utf-8"),
+                (
+                    ROOT
+                    / "skills"
+                    / "generating-development-prompts"
+                    / "assets"
+                    / "development-prompt.md"
+                ).read_text(encoding="utf-8"),
+            )
+        ).casefold()
+
+        for action in ("required_now", "defer", "remove", "pause"):
+            with self.subTest(source="bounded", action=action):
+                self.assertIn(action, bounded)
+            with self.subTest(source="prompt", action=action):
+                self.assertIn(action, prompt)
+
+        for phrase in (
+            "first fresh green",
+            "approved acceptance",
+            "observable failure",
+            "smaller approach",
+            "final diff",
+        ):
+            with self.subTest(source="bounded", phrase=phrase):
+                self.assertIn(phrase, bounded)
+
+        for phrase in (
+            "首次取得新鲜 green",
+            "批准验收",
+            "具体可观察失败",
+            "更小方案",
+            "最终 diff",
+        ):
+            with self.subTest(source="prompt", phrase=phrase):
+                self.assertIn(phrase, prompt)
+
+        self.assertIn("validation ledger", bounded)
+        self.assertIn("复用已有新鲜验证", prompt)
+        self.assertIn("no persistent", bounded)
+        self.assertIn("不新增持久状态", prompt)
+        self.assertIn("keep `required_now` internal", bounded)
+        self.assertIn("`defer` and `remove` only in the final delivery", bounded)
+        self.assertIn("do not mention `defer` or `remove` in commentary, progress, or pre-delivery messages", bounded)
+        self.assertIn("`pause` is the only action that interrupts the user immediately", bounded)
+        self.assertIn("`required_now` 判断保持内部静默", prompt)
+        self.assertIn("`defer` 和 `remove` 只在最终交付中简报", prompt)
+        self.assertIn("不得在 commentary、进度或交付前消息中提及 `defer` 或 `remove`", prompt)
+        self.assertIn("只有 `pause` 即时打断用户", prompt)
+
     def test_reviewer_roles_require_one_owner_without_changing_finding_semantics(self):
         for role_name in (
             "skill-reviewer",

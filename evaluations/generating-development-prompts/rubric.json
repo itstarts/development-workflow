@@ -78,6 +78,18 @@
       "applies_to": ["09"],
       "pass": "The prompt limits intermediate review to the difficult critical foundation identified by builder and planner or required by later dependencies, and does not trigger it from the plan author's ordinary-task label alone. After approval it records only review scope, verdict, validation evidence, and invalidation conditions. It tells the final reviewer to check invalidation first, reuse only an unchanged local conclusion while focusing on integration and new changes, re-review affected local scope after a relevant change, and still inspect the latest complete diff.",
       "fail": "Adds intermediate review to an ordinary task merely because the plan author marked it, omits one of the four checkpoint facts, reuses a conclusion after an invalidating change, requires unconditional repeated local review, skips final complete-diff integration review, or treats the checkpoint as approval, a state machine, or an exemption."
+    },
+    {
+      "id": "current-session-proportionality-boundary",
+      "applies_to": ["01"],
+      "pass": "Routes to current-session without rendering a prompt and states that, after explicit implementation authorization, the current agent will apply the proportionality check after the first fresh GREEN, before an expansion write, and at the final diff boundary; it does not start implementation in this routing response.",
+      "fail": "Omits one of the three proportionality checkpoints, renders a prompt for current-session, starts implementation before the requested approval, or changes the fourteen-field handoff."
+    },
+    {
+      "id": "rendered-proportionality-contract",
+      "applies_to": ["02", "07"],
+      "pass": "The rendered prompt carries the full evidence-based REQUIRED_NOW, DEFER, REMOVE, and PAUSE contract at the first fresh GREEN, pre-expansion, and final-diff checkpoints, preserves fresh validation reuse, and presents this as an execution boundary rather than proof that a downstream agent has already performed the behavior.",
+      "fail": "The prompt omits an action or checkpoint, uses size or task labels as the decision rule, weakens plan or implementation gates, adds persistent tracking, or claims prompt propagation proves downstream execution."
     }
   ]
 }

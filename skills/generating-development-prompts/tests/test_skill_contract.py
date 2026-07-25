@@ -135,6 +135,66 @@ class SkillContractTests(unittest.TestCase):
             with self.subTest(required=required):
                 self.assertIn(required, combined)
 
+    def test_current_session_carries_proportionality_boundary_without_rendering(self):
+        combined = (
+            read("SKILL.md") + read("references/session-routing-policy.md")
+        ).casefold()
+
+        for required in (
+            "first fresh green",
+            "before an expansion write",
+            "final diff",
+            "current-session",
+            "does not render a prompt",
+            "does not start implementation",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, combined)
+
+    def test_prompt_asset_carries_complete_proportionality_contract(self):
+        template = read("assets/development-prompt.md")
+
+        for required in (
+            "首次取得新鲜 GREEN",
+            "批准验收",
+            "已确认风险",
+            "适用规则",
+            "当前候选回归",
+            "具体可观察失败",
+            "更小方案",
+            "`REQUIRED_NOW`",
+            "`DEFER`",
+            "`REMOVE`",
+            "`PAUSE`",
+            "扩张写入前",
+            "最终 diff",
+            "复用已有新鲜验证",
+            "不新增持久状态",
+            "`REQUIRED_NOW` 判断保持内部静默",
+            "`DEFER` 和 `REMOVE` 只在最终交付中简报",
+            "不得在 commentary、进度或交付前消息中提及 `DEFER` 或 `REMOVE`",
+            "只有 `PAUSE` 即时打断用户",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, template)
+
+    def test_manual_prompt_keeps_blocked_plan_gate_as_future_guidance(self):
+        combined = (
+            read("SKILL.md")
+            + read("references/session-routing-policy.md")
+            + read("assets/development-prompt.md")
+        ).casefold()
+
+        for required in (
+            "approved spec and plan",
+            "not-approved",
+            "unknown",
+            "future execution boundary",
+            "does not indicate implementation readiness",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, combined)
+
     def test_automatic_routing_preserves_upstream_fourteen_field_suffix(self):
         policy_path = ROOT / "references" / "session-routing-policy.md"
         policy = policy_path.read_text(encoding="utf-8").casefold() if policy_path.is_file() else ""
