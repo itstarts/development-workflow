@@ -48,12 +48,12 @@ Every result names the actual evidence that selected it. Do not claim `current-s
 
 ## Output Rules
 
-- `current-session`: report the result and reasons; continue only with explicit implementation approval for the current scope, otherwise wait; do not render a prompt.
+- `current-session`: report the result and reasons; continue only with explicit implementation approval for the current scope, otherwise wait. State that the continuing Agent will apply the proportionality check after the first fresh GREEN, before an expansion write, and at the final diff boundary; normal `REQUIRED_NOW` continuation stays silent, `DEFER` or `REMOVE` appears only in final delivery and not in commentary, progress, or pre-delivery messages, and only `PAUSE` interrupts immediately. The routing response does not render a prompt and does not start implementation.
 - `new-session`: report the result and reasons, then render one complete prompt.
 - `blocked`: report the result and cross-session blocker; do not render automatically. A later explicit prompt request may render a prompt that preserves the blocker.
 
 For automatic routing after successful handoff rendering, `current-session`, `new-session`, and `blocked` all end with the same renderer-validated Chinese view: the frozen `render_handoff.py` stdout. The handoff is plain text: never wrap the handoff in a code fence. Its final non-empty line is `实施门禁：<renderer value>`. Place the route and reasons before it. For `new-session`, place `render_prompt.py` stdout before `render_handoff.py` stdout and outside the dynamic fence; do not put any Chinese status line in the prompt renderer body. Do not duplicate or remap the view after routing, and do not place content after it.
 
-A manual prompt request without a verified upstream snapshot returns renderer stdout verbatim on success and does not fabricate or append a status view.
+A manual prompt request without a verified upstream snapshot returns renderer stdout verbatim on success and does not fabricate or append a status view. The rendered proportionality guidance is a future execution boundary for an approved spec and plan even when plan review is `not-approved` or `unknown`; it does not indicate implementation readiness or change any approval gate.
 
 Do not repeat any fixed handoff field label with a colon outside the one authoritative fourteen-field block. In route explanations, describe gates and review states without reproducing a `field_name:` label.

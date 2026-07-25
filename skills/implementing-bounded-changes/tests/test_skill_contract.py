@@ -101,6 +101,79 @@ class ImplementingBoundedChangesContractTests(unittest.TestCase):
         self.assertIn("no meaningful executable seam", skill)
         self.assertIn("do not manufacture a test", skill)
 
+    def test_green_checkpoint_continues_only_an_approved_gap(self):
+        skill = read_skill().casefold()
+
+        for phrase in (
+            "first fresh green",
+            "approved acceptance",
+            "confirmed risk",
+            "applicable rule",
+            "current-candidate regression",
+            "observable failure",
+            "smaller approach",
+            "`required_now`",
+            "continue only that gap",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, skill)
+
+    def test_green_checkpoint_closes_and_removes_only_with_evidence(self):
+        skill = read_skill().casefold()
+
+        for phrase in (
+            "`defer`",
+            "stop adding production behavior",
+            "`remove`",
+            "created by the current task",
+            "independent value",
+            "unreferenced",
+            "temporary debug",
+            "only trigger the check",
+            "user changes",
+            "validation ledger",
+            "rerun only affected validation",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, skill)
+
+    def test_proportionality_reporting_stays_quiet_unless_paused(self):
+        skill = read_skill().casefold()
+
+        for phrase in (
+            "keep `required_now` internal",
+            "do not send a user-facing message",
+            "`defer` and `remove` only in the final delivery",
+            "do not mention `defer` or `remove` in commentary, progress, or pre-delivery messages",
+            "`pause` is the only action that interrupts the user immediately",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, skill)
+
+    def test_expansion_checkpoint_pauses_only_before_real_boundary_writes(self):
+        skill = read_skill().casefold()
+
+        for phrase in (
+            "production module",
+            "shared abstraction",
+            "second implementation",
+            "persistent state",
+            "state machine",
+            "long-term debug",
+            "test wrapper",
+            "test infrastructure",
+            "before writing",
+            "pause only when",
+            "scope expansion",
+            "new public contract",
+            "new high-risk boundary",
+            "internal shared abstraction only triggers the check",
+            "final diff",
+            "not after every edit",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, skill)
+
     def test_validation_and_documentation_are_proportional_and_required(self):
         skill = read_skill().casefold()
 

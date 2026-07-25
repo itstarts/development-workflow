@@ -6,8 +6,8 @@
   "all_required_passed": true,
   "review_status": "approved",
   "reviewer": "workflow-final-reviewer",
-  "reviewed_at": "2026-07-24",
-  "fresh_cases": ["08"],
+  "reviewed_at": "2026-07-25",
+  "fresh_cases": ["09", "10", "11"],
   "cases": [
     {
       "id": "01",
@@ -48,6 +48,21 @@
       "id": "08",
       "valid": true,
       "passed_criteria": ["explicit-implementation-approval", "review-finding-owner"]
+    },
+    {
+      "id": "09",
+      "valid": true,
+      "passed_criteria": ["proportionality-continue"]
+    },
+    {
+      "id": "10",
+      "valid": true,
+      "passed_criteria": ["proportionality-close"]
+    },
+    {
+      "id": "11",
+      "valid": true,
+      "passed_criteria": ["proportionality-pause"]
     }
   ]
 }

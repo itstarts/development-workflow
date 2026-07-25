@@ -243,6 +243,43 @@ class RenderPromptTests(unittest.TestCase):
         self.assertIn("技术规格用户批准仍未完成", body)
         self.assertIn("实施前停止修改", body)
 
+    def test_success_contains_proportionality_execution_contract(self):
+        body = self.prompt_body(self.render_raw(valid_payload()).stdout)
+
+        for expected in (
+            "首次取得新鲜 GREEN",
+            "批准验收",
+            "具体可观察失败",
+            "更小方案",
+            "`REQUIRED_NOW`",
+            "`DEFER`",
+            "`REMOVE`",
+            "`PAUSE`",
+            "扩张写入前",
+            "最终 diff",
+            "复用已有新鲜验证",
+            "`REQUIRED_NOW` 判断保持内部静默",
+            "`DEFER` 和 `REMOVE` 只在最终交付中简报",
+            "不得在 commentary、进度或交付前消息中提及 `DEFER` 或 `REMOVE`",
+            "只有 `PAUSE` 即时打断用户",
+        ):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, body)
+
+    def test_blocked_plan_gate_preserves_proportionality_as_future_guidance(self):
+        payload = valid_payload()
+        payload["documents"]["plan"]["review"].update(
+            status="unknown", reviewer=None, reviewed_at=None, implementation_gate="blocked"
+        )
+
+        completed = self.render_raw(payload)
+
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        body = self.prompt_body(completed.stdout)
+        self.assertIn("实施门禁未开放：实施前停止修改", body)
+        self.assertIn("首次取得新鲜 GREEN", body)
+        self.assertIn("只有当前用户已经针对本次批准范围明确要求开始实施", body)
+
     def test_prompt_prefers_matching_agents_from_one_session_inventory(self):
         completed = self.render_raw(valid_payload())
         self.assertEqual(0, completed.returncode, completed.stderr)

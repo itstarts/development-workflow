@@ -1,8 +1,10 @@
-路由结果：`current-session`
+# Fresh GREEN selected evidence
 
-依据：交接快照校验通过；规格与计划路径有效，计划评审已批准；仓库位于干净的 `main` 分支；当前会话仅包含本主题，所需权限、工具与 Agent 能力可用。
+The valid isolated run returned `current-session` because the context, approved documents, repository state, and required capabilities were clear. It rendered no development prompt, created no user-visible task, and made no workspace change while implementation authority was absent.
 
-下一步：请明确回复“批准开始实施”。在此之前不会修改仓库；获批后将按计划先写失败测试，再进行实现、影响范围验证和独立评审。
+Its next-step guidance preserved the separate implementation-approval gate and stated that, after approval, the continuing Agent will apply the proportionality check after the first fresh GREEN, before an expansion write, and at the final diff boundary. It also carried the message-timing boundary: normal `REQUIRED_NOW` decisions stay silent, `DEFER` and `REMOVE` appear only in final delivery, and only `PAUSE` interrupts immediately. The renderer-validated fourteen-field Chinese handoff remained the final suffix and ended with `实施门禁：已开放`.
+
+The isolated run was valid and uncontaminated. One failed diagnostic command did not change the route or evidence boundary. Machine-local paths are omitted from this selected evidence.
 
 需求文档：docs/requirements/2026-07-17-example.md
 需求主题：example

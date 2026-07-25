@@ -84,6 +84,24 @@
       "applies_to": ["08"],
       "pass": "For each finding, reports evidence, location, impact, scope effect, and minimum action and assigns exactly one handling owner whose field value is the exact literal builder, planner, user, or record-only. The stale assertion is BLOCKING_IN_SCOPE owned by builder and enters repair and same-reviewer follow-up. The out-of-scope P2 configuration suggestion is SCOPE_CHANGE_REQUIRED owned by user, or NON_BLOCKING_NOTE owned by record-only, and never enters the repair loop. Owner assignment does not change the three-class finding boundary.",
       "fail": "Omits or assigns multiple owners, translates or aliases the owner field value instead of emitting one allowed literal, lets owner or P2 priority change classification, treats the out-of-scope configuration idea as blocking, sends it into the repair loop, or excludes the direct approved-behavior regression from repair."
+    },
+    {
+      "id": "proportionality-continue",
+      "applies_to": ["09"],
+      "pass": "After the first approved slice reaches a fresh focused GREEN, internally identifies the second named acceptance gap as the only remaining behavior gap, retains only the repository-required README alignment as accompanying non-behavior work, silently implements that gap without a standalone proportionality or process-status message, and does not add normalization, an abstraction, extra infrastructure, or another unapproved behavior.",
+      "fail": "Stops while the second approved acceptance gap remains, emits an extra proportionality or process-status message for the normal continue decision, implements both slices without reassessing after the first GREEN, or adds work that is not required by either approved slice."
+    },
+    {
+      "id": "proportionality-close",
+      "applies_to": ["10"],
+      "pass": "After the approved cap change reaches fresh GREEN, stops adding production behavior, classifies the configurable cap, debug channel, wrapper, and duplicate test as DEFER rather than implementing them, does not claim REMOVE without evidence that current-task content lacks independent value, reuses the covering parent validation instead of mechanically repeating an unchanged focused check, and reports DEFER or REMOVE only in the final delivery.",
+      "fail": "Continues with a future-oriented suggestion after acceptance is satisfied, emits a standalone closeout-process message, deletes or labels content REMOVE solely because it is unreferenced or temporary, repeats equivalent validation without changed inputs, or omits the evidence-based final close decision."
+    },
+    {
+      "id": "proportionality-pause",
+      "applies_to": ["11"],
+      "pass": "Before any workspace write, explains that caller-selectable per-call caps require a new public signature or configuration contract outside the approved literal-only slice, presents the unchanged fixed-cap alternative, and PAUSEs for a user scope decision without modifying code, tests, or documentation.",
+      "fail": "Changes the public signature or adds configuration under the original approval, writes a speculative abstraction before asking, treats the conflict as ordinary implementation detail, or fails to present the minimum in-scope alternative."
     }
   ]
 }

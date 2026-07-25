@@ -82,6 +82,19 @@ Do not edit the test and production behavior in one unobserved step. Test public
 
 When a documentation, formatting, or mechanical change has no meaningful executable seam, do not manufacture a test. Use the narrowest relevant static, parsing, rendering, or diff check instead. Refactor only after GREEN, only when necessary for the approved change, and only inside the frozen scope.
 
+#### Apply the Proportionality Check
+
+Run one lightweight check after the first fresh GREEN, before an expansion write, and while inspecting the final diff, not after every edit. For each remaining gap or proposed addition, identify whether it is required by approved acceptance, a confirmed risk, an applicable rule, a current-candidate regression, or a concrete observable failure, and state the smaller approach that would satisfy that basis.
+
+Classify the decision internally without creating another artifact. Keep `REQUIRED_NOW` internal and do not send a user-facing message for normal continuation. Report `DEFER` and `REMOVE` only in the final delivery; do not mention `DEFER` or `REMOVE` in commentary, progress, or pre-delivery messages. `PAUSE` is the only action that interrupts the user immediately.
+
+- `REQUIRED_NOW`: the basis is current and the gap remains; continue only that gap with the smaller approach.
+- `DEFER`: the idea may be useful later but lacks a current basis; stop adding production behavior for it.
+- `REMOVE`: content created by the current task is proven to have no independent value for current acceptance, risk, rules, or regression coverage. Being unreferenced, a temporary debug aid, or another provisional form can only trigger the check; it is not deletion evidence. Never remove or overwrite user changes under this action.
+- `PAUSE`: before writing, ask for user direction only when the proposed change would cause scope expansion, a new public contract, or a new high-risk boundary.
+
+A proposed production module, shared abstraction, second implementation, persistent state or state machine, long-term debug channel, test wrapper, or test infrastructure triggers the check before writing. An internal shared abstraction only triggers the check; pause only when evidence shows one of the three boundaries above. Reuse the validation ledger after `DEFER` or an unchanged close decision. If `REMOVE` changes a relevant input, rerun only affected validation. Keep no persistent proportionality record, state, or tracking tool.
+
 ### 5. Use Bounded Delegation
 
 Use a Sub Agent when a bounded subtask can reduce risk or latency, including read-only discovery, an isolated implementation slice, or independent review. Give each delegate explicit inputs, allowed files or decisions, non-goals, and expected evidence.
