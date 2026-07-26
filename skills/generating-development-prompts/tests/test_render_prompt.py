@@ -375,10 +375,16 @@ class RenderPromptTests(unittest.TestCase):
             "全部计划任务完成并集成后",
             "执行首次整体评审",
             "获得 APPROVED 后停止",
-            "连续两轮修复与复审仍未通过",
+            "当前范围内可安全实施的最小修复",
+            "轮次、耗时、文件数或 finding 数量",
+            "无法产生新的有效实现或验证证据",
+            "低概率假设",
+            "当前依据和具体高风险后果",
+            "风险相称的最小措施",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, output)
+        self.assertNotIn("连续两轮修复与复审", output)
 
     def test_success_omits_removed_framework_derived_workflow(self):
         output = self.prompt_body(self.render_raw(valid_payload()).stdout)

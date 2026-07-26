@@ -2,6 +2,28 @@
 
 本项目遵循语义化版本。六个 skill 共享 plugin 版本；每个版本分别记录 skill 与集成契约变化。
 
+## 0.1.7 - 2026-07-26
+
+### creating-development-specs-and-plans
+
+- 新生成的实施计划不再因固定修复轮次停止；只要仍有安全的范围内最小修复和可执行验证，就继续由同一 reviewer 复审至 `APPROVED` 或真实阻塞。
+- 低概率假设本身不再扩大设计、实现、测试或阻断性评审；存在当前依据和具体高风险后果时，只保留风险相称的最小措施。
+
+### generating-development-prompts
+
+- 新会话实施提示词同步持续收敛与真实阻塞合同，不再把轮次、耗时、文件数或 finding 数量作为停止条件。
+- 保留三类 finding、同一 reviewer、受影响验证和 `APPROVED` 完成门，同时阻止无依据的低概率扩张。
+
+### implementing-bounded-changes
+
+- 移除两轮修复与复审上限；范围内仍可安全修复且验证可执行时自动继续，无新有效证据、缺少授权或必要能力不可用时才报告具体阻塞。
+- 明确低概率场景的比例边界：无当前依据和具体高风险后果时不设计、不开发、不扩展测试，有证据的高风险边界只做最小必要处理。
+
+### Repository
+
+- 新增三个 current RED/GREEN 前向场景、跨 Skill 合同测试和独立最终评审证据，并同步 AGENTS、README 与公开工作流说明。
+- 将 plugin manifest、repo marketplace、安装指南和安全支持范围同步到 `v0.1.7`。
+
 ## 0.1.6 - 2026-07-26
 
 ### generating-development-prompts

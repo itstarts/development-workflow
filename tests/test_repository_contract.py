@@ -2338,6 +2338,67 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("不得在 commentary、进度或交付前消息中提及 `defer` 或 `remove`", prompt)
         self.assertIn("只有 `pause` 即时打断用户", prompt)
 
+    def test_active_execution_contracts_share_review_convergence_and_low_probability_boundary(self):
+        bounded = (
+            ROOT / "skills" / "implementing-bounded-changes" / "SKILL.md"
+        ).read_text(encoding="utf-8").casefold()
+        plan_contract = "\n".join(
+            (
+                (
+                    ROOT
+                    / "skills"
+                    / "creating-development-specs-and-plans"
+                    / "references"
+                    / "document-contracts.md"
+                ).read_text(encoding="utf-8"),
+                (
+                    ROOT
+                    / "skills"
+                    / "creating-development-specs-and-plans"
+                    / "assets"
+                    / "plan-template.md"
+                ).read_text(encoding="utf-8"),
+            )
+        ).casefold()
+        prompt = (
+            ROOT
+            / "skills"
+            / "generating-development-prompts"
+            / "assets"
+            / "development-prompt.md"
+        ).read_text(encoding="utf-8").casefold()
+
+        for source, text in (
+            ("bounded", bounded),
+            ("plan", plan_contract),
+            ("prompt", prompt),
+        ):
+            with self.subTest(source=source, boundary="no-fixed-cycle-cap"):
+                self.assertNotIn("two consecutive repair-and-review cycles", text)
+                self.assertNotIn("连续两轮修复与复审", text)
+
+        for phrase in (
+            "as long as a safe minimum in-scope fix remains",
+            "cycle count, elapsed time, file count, or finding count",
+            "low-probability scenario",
+            "concrete high-risk consequence",
+        ):
+            with self.subTest(source="bounded", phrase=phrase):
+                self.assertIn(phrase, bounded)
+            with self.subTest(source="plan", phrase=phrase):
+                self.assertIn(phrase, plan_contract)
+
+        for phrase in (
+            "当前范围内可安全实施的最小修复",
+            "轮次、耗时、文件数或 finding 数量",
+            "低概率假设",
+            "当前依据和具体高风险后果",
+        ):
+            with self.subTest(source="plan", phrase=phrase):
+                self.assertIn(phrase, plan_contract)
+            with self.subTest(source="prompt", phrase=phrase):
+                self.assertIn(phrase, prompt)
+
     def test_reviewer_roles_require_one_owner_without_changing_finding_semantics(self):
         for role_name in (
             "skill-reviewer",

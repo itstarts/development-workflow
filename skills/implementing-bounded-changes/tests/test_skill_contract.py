@@ -291,18 +291,24 @@ class ImplementingBoundedChangesContractTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, review)
 
-    def test_review_automation_stops_after_two_unapproved_fix_cycles(self):
+    def test_review_automation_converges_until_approved_or_a_real_blocker(self):
         skill = read_skill().casefold()
 
         for phrase in (
-            "two consecutive repair-and-review cycles",
-            "stop the automatic loop",
-            "implementation gate remains blocked",
+            "as long as a safe minimum in-scope fix remains",
+            "affected validation can run",
+            "cycle count, elapsed time, file count, or finding count",
+            "no safe in-scope fix",
+            "cannot produce new effective implementation or validation evidence",
+            "low-probability scenario",
+            "concrete high-risk consequence",
+            "risk-matched minimum measure",
             "cannot replace missing correctness or review evidence",
             "same reviewer",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, skill)
+        self.assertNotIn("two consecutive repair-and-review cycles", skill)
 
     def test_completion_report_preserves_failures_and_limits(self):
         skill = read_skill().casefold()
