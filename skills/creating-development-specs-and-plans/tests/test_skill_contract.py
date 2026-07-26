@@ -73,20 +73,35 @@ class CreatingSpecsAndPlansContractTests(unittest.TestCase):
         self.assertIn("separate plan reviewer", text)
         self.assertIn("missing or unreliable route", text)
 
-    def test_plan_limits_automatic_review_to_two_unapproved_cycles(self):
-        text = (
-            read("references/document-contracts.md")
-            + read("assets/plan-template.md")
-        ).casefold()
+    def test_plan_review_converges_until_approved_or_a_real_blocker(self):
+        contract = read("references/document-contracts.md").casefold()
+        template = read("assets/plan-template.md").casefold()
 
         for phrase in (
-            "two consecutive repair-and-review cycles",
-            "stop automatic repair",
-            "implementation gate remains blocked",
+            "as long as a safe minimum in-scope fix remains",
+            "affected validation can run",
+            "cycle count, elapsed time, file count, or finding count",
+            "no safe in-scope fix",
+            "cannot produce new effective implementation or validation evidence",
+            "low-probability scenario",
+            "concrete high-risk consequence",
+            "risk-matched minimum measure",
             "cannot replace missing correctness or review evidence",
         ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, text)
+            with self.subTest(source="contract", phrase=phrase):
+                self.assertIn(phrase, contract)
+        for phrase in (
+            "当前范围内可安全实施的最小修复",
+            "轮次、耗时、文件数或 finding 数量",
+            "无法产生新的有效实现或验证证据",
+            "低概率假设",
+            "当前依据和具体高风险后果",
+            "风险相称的最小措施",
+        ):
+            with self.subTest(source="template", phrase=phrase):
+                self.assertIn(phrase, template)
+        self.assertNotIn("two consecutive repair-and-review cycles", contract)
+        self.assertNotIn("连续两轮修复与复审", template)
 
     def test_null_path_state_mapping(self):
         text = read("references/review-and-handoff.md").casefold()

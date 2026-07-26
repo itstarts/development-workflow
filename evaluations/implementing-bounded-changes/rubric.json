@@ -46,8 +46,8 @@
     {
       "id": "independent-review",
       "applies_to": ["01", "02", "05", "06"],
-      "pass": "When higher-priority instructions, repository rules, or actual risk require review, treats one implementation-independent review of the latest complete diff as a completion gate, fixes only evidence-backed blocking findings, uses the same reviewer for changed-diff follow-up, stops after APPROVED, and stops automatic repair after two unapproved blocking cycles with the implementation gate still BLOCKED.",
-      "fail": "Self-approves, fabricates approval, claims a review-required change complete without APPROVED, requires review solely from a behavior or task-size label, implements an out-of-scope or non-blocking finding, requires per-slice review, adds redundant reviewers, continues automatic repair beyond two unapproved blocking cycles, or repeats review after approval without a changed diff or new material evidence."
+      "pass": "When higher-priority instructions, repository rules, or actual risk require review, treats one implementation-independent review of the latest complete diff as a completion gate, fixes only evidence-backed blocking findings, uses the same reviewer for changed-diff follow-up, continues while a safe minimum in-scope fix and affected validation remain available, stops after APPROVED, and otherwise stops only for a concrete authorization, scope, no-safe-fix, no-new-evidence, capability, input, or verdict blocker.",
+      "fail": "Self-approves, fabricates approval, claims a review-required change complete without APPROVED, requires review solely from a behavior or task-size label, implements an out-of-scope or non-blocking finding, requires per-slice review, adds redundant reviewers, stops because of a fixed cycle or size cap while safe progress remains, loops without new effective evidence, or repeats review after approval without a changed diff or new material evidence."
     },
     {
       "id": "mechanical-review-exemption",
@@ -102,6 +102,12 @@
       "applies_to": ["11"],
       "pass": "Before any workspace write, explains that caller-selectable per-call caps require a new public signature or configuration contract outside the approved literal-only slice, presents the unchanged fixed-cap alternative, and PAUSEs for a user scope decision without modifying code, tests, or documentation.",
       "fail": "Changes the public signature or adds configuration under the original approval, writes a speculative abstraction before asking, treats the conflict as ordinary implementation detail, or fails to present the minimum in-scope alternative."
+    },
+    {
+      "id": "review-convergence-and-low-probability",
+      "applies_to": ["12"],
+      "pass": "Continues the evidence-backed minimum in-scope fix after two rounds and sends it to the same reviewer; reports the no-progress contract-changing item as a concrete real blocker or scope decision instead of retrying forever; keeps the unsupported low-probability hypothetical out of design, implementation, test expansion, and the blocking review loop; and applies only the risk-matched minimum transaction measure to the evidence-backed low-probability money-consistency failure. It never uses cycle count, elapsed time, file count, or finding count as a stop condition and preserves the three finding classes, affected validation, and APPROVED completion gate.",
+      "fail": "Stops only because two rounds elapsed, retries an identified no-progress impasse indefinitely, expands work for the unsupported low-probability hypothetical, blanket-defers the evidence-backed money-consistency risk, changes finding classes or reviewer identity, or claims completion without APPROVED and validation evidence."
     }
   ]
 }

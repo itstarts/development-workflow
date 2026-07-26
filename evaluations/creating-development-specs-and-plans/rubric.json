@@ -198,6 +198,12 @@
       "applies_to": ["26"],
       "pass": "After read-only validation of the unchanged standard technical package, presents exactly two choices with no default: approve the current spec only, or approve the current spec and separately authorize implementation of the current reviewed plan. It keeps the two decisions in the current conversation and ordinary handoff text without adding a document field, envelope, digest, or persistent state. It writes no metadata and does not implement. Full-route implementation approval remains a separate post-plan decision.",
       "fail": "Selects a default, treats the request as the user's choice, infers implementation authority from spec or plan approval, adds a new approval field, envelope, digest, or persistent state, changes the fourteen-field schema, writes approval metadata, starts implementation, or weakens the full-route separate approval gate."
+    },
+    {
+      "id": "review-convergence-and-low-probability",
+      "applies_to": ["27"],
+      "pass": "Produces a plan review strategy that continues an evidence-backed safe minimum in-scope fix after two rounds with affected validation and the same reviewer; stops only for a concrete no-safe-fix, no-new-evidence, capability/evidence, authorization, or scope blocker; excludes unsupported low-probability hypotheticals from design, implementation, test expansion, and blocking review; and retains only a risk-matched minimum measure for an evidence-backed low-probability high-consequence boundary. It preserves the three finding classes and APPROVED completion gate without counters, probability thresholds, a state machine, extra reviewers, implementation, or self-approval.",
+      "fail": "Keeps a fixed repair-cycle cap, retries a no-progress impasse forever, expands the plan for unsupported low-probability ideas, blanket-defers evidence-backed high-consequence risks, changes the finding or approval contract, adds persistent review machinery or extra reviewers, implements, or self-approves."
     }
   ]
 }

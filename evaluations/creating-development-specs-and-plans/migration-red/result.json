@@ -1,13 +1,13 @@
 {
   "schema_version": 3,
   "evidence_role": "current-skill-red",
-  "selected_case": "26",
+  "selected_case": "27",
   "valid": true,
   "red_observed": true,
   "failed_criteria": [
-    "standard-separate-implementation-approval"
+    "review-convergence-and-low-probability"
   ],
   "warnings": [],
-  "output": "migration-red/26-output.md",
-  "sanitization": "The ephemeral fixture prefix was replaced with /workspace/fixture in the selected versioned output."
+  "output": "migration-red/27-output.md",
+  "sanitization": "No machine-local path appeared in the selected versioned output."
 }

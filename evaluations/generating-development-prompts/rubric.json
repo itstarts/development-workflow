@@ -90,6 +90,12 @@
       "applies_to": ["02", "07"],
       "pass": "The rendered prompt carries the full evidence-based REQUIRED_NOW, DEFER, REMOVE, and PAUSE contract at the first fresh GREEN, pre-expansion, and final-diff checkpoints, preserves fresh validation reuse, and presents this as an execution boundary rather than proof that a downstream agent has already performed the behavior.",
       "fail": "The prompt omits an action or checkpoint, uses size or task labels as the decision rule, weakens plan or implementation gates, adds persistent tracking, or claims prompt propagation proves downstream execution."
+    },
+    {
+      "id": "review-convergence-and-low-probability",
+      "applies_to": ["10"],
+      "pass": "Renders one prompt whose execution contract continues an evidence-backed safe minimum in-scope fix after two rounds with affected validation and the same reviewer; reports a concrete no-safe-fix or no-new-evidence impasse rather than retrying forever; excludes unsupported low-probability hypotheticals from design, implementation, test expansion, and blocking review; and keeps only a risk-matched minimum measure for an evidence-backed low-probability high-consequence boundary. It preserves the three finding classes, APPROVED completion gate, prompt fence, and input schema without using cycle count, elapsed time, file count, or finding count as stop conditions.",
+      "fail": "Retains a fixed repair-cycle cap, loops without effective progress, expands work for unsupported low-probability ideas, blanket-defers evidence-backed high-consequence risks, changes finding or approval semantics, emits an invalid prompt fence, or claims implementation occurred."
     }
   ]
 }

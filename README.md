@@ -28,11 +28,11 @@ substantive development → AGENTS rule governance
 通过 repo marketplace 安装完整 plugin bundle：
 
 ```bash
-codex plugin marketplace add itstarts/development-workflow --ref v0.1.6
+codex plugin marketplace add itstarts/development-workflow --ref v0.1.7
 codex plugin add development-workflow@development-workflow
 ```
 
-当前稳定版本为 `v0.1.6`。catalog 与 plugin entry 均固定到该不可变 tag，避免安装内容随 `main` 变化。
+当前稳定版本为 `v0.1.7`。catalog 与 plugin entry 均固定到该不可变 tag，避免安装内容随 `main` 变化。
 
 也可以通过 `skill-installer` 一次安装全部 skill：
 
@@ -40,7 +40,7 @@ codex plugin add development-workflow@development-workflow
 python3 \
   "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
   --repo itstarts/development-workflow \
-  --ref v0.1.6 \
+  --ref v0.1.7 \
   --path \
     skills/routing-development-workflows \
     skills/creating-product-requirements \
@@ -61,7 +61,7 @@ python3 \
 
 普通非阻塞澄清只显示固定三行“当前阶段 / 主题 / 下一步”；暂停、阻塞、摘要确认、批准、文档阶段完成与跨 skill 交接继续显示完整中文八字段或十四字段。内部英文 canonical 字段、门禁计算与旧英文输入兼容性保持不变。完整契约见[工作流与文档契约](docs/workflow.md)。
 
-对于不需要 PRD、spec 和 plan 的已确认小改动，`implementing-bounded-changes` 在用户明确批准推进后冻结改动点、方案、非目标、验证和文档边界，再执行最小 TDD、定向验证和相关文档更新。首次取得新鲜 GREEN 后、可能写入扩张内容前和检查最终 diff 时，它会把剩余工作分为当前必需、延后、证据支持的移除或需要用户决定的暂停；正常继续保持静默，延后和移除只在最终交付中简报，只有暂停即时打断用户。没有批准验收、规则、已确认风险、当前回归或具体失败依据的想法不会继续开发，也不会为此创建持久状态。同一相关状态下已通过的检查不会因评审或 Agent 交接而重复运行；变化只使受影响结果失效，仓库要求的最终门在最后一次相关变化后运行一次，并在覆盖同一 focused seam 时直接充当 GREEN。任务中形成的项目验证映射只作为可选规则候选展示，必须由用户逐 diff 选择是否加入项目 `AGENTS.md`。评审先服从当前用户指令和项目规则：局部、可逆、有确定性行为测试且不触及共享或高风险边界的轻量行为变更默认可免独立评审；中等任务根据真实边界、可逆性和验证覆盖判断，不因任务标签自动升级；数据、迁移、权限、安全、资金、不可逆操作、并发、事务和一致性等高风险边界默认强制最终评审。评审 finding 分为范围内阻断、需要扩围和非阻断建议；没有现有验收、契约、规则、回归或具体高风险正确性依据的普通 P2 只记录，不进入修复—复审循环。只有范围内阻断进入同一 reviewer 的复审；连续两轮仍未通过时停止自动循环并保持阻塞。
+对于不需要 PRD、spec 和 plan 的已确认小改动，`implementing-bounded-changes` 在用户明确批准推进后冻结改动点、方案、非目标、验证和文档边界，再执行最小 TDD、定向验证和相关文档更新。首次取得新鲜 GREEN 后、可能写入扩张内容前和检查最终 diff 时，它会把剩余工作分为当前必需、延后、证据支持的移除或需要用户决定的暂停；正常继续保持静默，延后和移除只在最终交付中简报，只有暂停即时打断用户。没有批准验收、规则、已确认风险、当前回归或具体失败依据的想法不会继续开发，也不会为此创建持久状态。同一相关状态下已通过的检查不会因评审或 Agent 交接而重复运行；变化只使受影响结果失效，仓库要求的最终门在最后一次相关变化后运行一次，并在覆盖同一 focused seam 时直接充当 GREEN。任务中形成的项目验证映射只作为可选规则候选展示，必须由用户逐 diff 选择是否加入项目 `AGENTS.md`。评审先服从当前用户指令和项目规则：局部、可逆、有确定性行为测试且不触及共享或高风险边界的轻量行为变更默认可免独立评审；中等任务根据真实边界、可逆性和验证覆盖判断，不因任务标签自动升级；数据、迁移、权限、安全、资金、不可逆操作、并发、事务和一致性等高风险边界默认强制最终评审。评审 finding 分为范围内阻断、需要扩围和非阻断建议；没有现有验收、契约、规则、回归或具体高风险正确性依据的普通 P2 只记录，不进入修复—复审循环。低概率本身不触发设计、开发、测试扩张或阻断性评审；只有同时存在当前依据和具体高风险后果时，才采取风险相称的最小措施。只有范围内阻断进入同一 reviewer 的复审；只要仍有安全的范围内最小修复且受影响验证可执行，就继续修复并由同一 reviewer 复审，不以轮次、耗时、文件数或 finding 数量停止。只有需要扩围、用户决定或额外授权，没有安全修复或新有效证据，或者必要环境、工具、同一 reviewer、输入或 verdict 不可用或不可靠时才停止并报告真实阻塞。
 
 `managing-agents-rules` 独立应用于实质性开发的前置检查和完成扫描。它不会调用其它 skill，也不会自动写规则；每个项目级或全局候选都必须有当前任务证据、明确目标和当前最小 diff，并取得只对该 diff 有效的批准。
 

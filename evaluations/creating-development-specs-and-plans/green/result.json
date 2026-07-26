@@ -5,11 +5,11 @@
   "all_runs_valid": true,
   "all_required_passed": true,
   "fresh_cases": [
-    "26"
+    "27"
   ],
   "review_status": "approved",
   "reviewer": "workflow-final-reviewer",
-  "reviewed_at": "2026-07-24",
+  "reviewed_at": "2026-07-26",
   "cases": [
     {
       "id": "01",
@@ -404,6 +404,13 @@
         "requirements-source-preserved",
         "localized-handoff-view",
         "standard-separate-implementation-approval"
+      ]
+    },
+    {
+      "id": "27",
+      "valid": true,
+      "passed_criteria": [
+        "review-convergence-and-low-probability"
       ]
     }
   ]
