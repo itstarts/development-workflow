@@ -1608,6 +1608,18 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("standard", routing)
         self.assertIn("full", routing)
         self.assertNotIn("create a product requirements document", routing)
+        routing_contract = routing_path.read_text(encoding="utf-8").casefold()
+        for shared_entry in (
+            "formally create",
+            "materially modify",
+            "formally review",
+            "repository technical specification",
+            "implementation plan",
+            "before prd approval is validated",
+        ):
+            with self.subTest(shared_entry=shared_entry):
+                self.assertIn(shared_entry, authoring + routing_contract)
+                self.assertIn(shared_entry, routing_contract)
         self.assertIn("bug fix", bounded)
         self.assertIn("bounded change", bounded)
         self.assertNotIn("product requirements", bounded)

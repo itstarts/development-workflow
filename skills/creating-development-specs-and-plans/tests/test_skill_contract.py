@@ -149,6 +149,36 @@ class CreatingSpecsAndPlansContractTests(unittest.TestCase):
         for process_summary in ("ask questions", "write spec", "review loop"):
             self.assertNotIn(process_summary, description.casefold())
 
+    def test_trigger_description_scopes_formal_repository_artifacts(self):
+        description = parse_frontmatter(read("SKILL.md"))["description"].casefold()
+
+        for trigger in (
+            "requested deliverable",
+            "create",
+            "materially modify",
+            "formally review",
+            "repository technical specification",
+            "implementation plan",
+            "approved product requirements must first be validated",
+            "reliable upstream development handoff",
+        ):
+            with self.subTest(trigger=trigger):
+                self.assertIn(trigger, description)
+
+    def test_trigger_description_excludes_non_artifact_discussion(self):
+        description = parse_frontmatter(read("SKILL.md"))["description"].casefold()
+
+        for exclusion in (
+            "ordinary architecture advice",
+            "implementation discussion",
+            "code review",
+            "progress diagnosis",
+            "merely mention prd/spec/plan paths",
+            "without making one of those repository artifacts the deliverable",
+        ):
+            with self.subTest(exclusion=exclusion):
+                self.assertIn(exclusion, description)
+
     def test_required_resources_are_linked_and_exist(self):
         skill = read("SKILL.md")
         resources = (

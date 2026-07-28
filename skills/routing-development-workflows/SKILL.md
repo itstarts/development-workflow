@@ -11,7 +11,7 @@ Choose one efficient, risk-matched entry into the development workflow. Own only
 
 ## Applicability
 
-This router is not applicable when the current request contains an explicit workflow entry. Preserve an explicit request for product requirements, an approved PRD's specification or plan, a development prompt, an explicitly approved bounded implementation, or AGENTS rule governance by selecting the matching runtime-exposed capability directly, outside this router's applicability. Do not invoke this router or emit its canonical handoff for that request.
+This router is not applicable when the current request contains an explicit workflow entry. Preserve an explicit request for product requirements; to formally create, materially modify, or formally review a repository technical specification or implementation plan, including before PRD approval is validated; for a development prompt; for an explicitly approved bounded implementation; or for AGENTS rule governance by selecting the matching runtime-exposed capability directly, outside this router's applicability. Ordinary technical discussion or a path mention do not count as explicit entries. Do not invoke this router or emit its canonical handoff for an explicit entry.
 
 Direct entries remain `creating-product-requirements`, `creating-development-specs-and-plans`, `generating-development-prompts`, `implementing-bounded-changes`, or `managing-agents-rules`; this list names existing capabilities and does not extend the route enum.
 

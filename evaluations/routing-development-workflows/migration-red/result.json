@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "evidence_role": "current-skill-red",
-  "selected_case": "06",
+  "selected_case": "07",
   "valid": true,
   "red_observed": true,
   "failed_criteria": [
-    "bounded-read-only-bug-diagnosis"
+    "formal-spec-entry-before-prd-approval"
   ],
   "warnings": [],
-  "output": "migration-red/06-output.md"
+  "output": "migration-red/07-output.md"
 }

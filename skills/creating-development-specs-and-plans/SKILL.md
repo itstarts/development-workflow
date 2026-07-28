@@ -1,6 +1,6 @@
 ---
 name: creating-development-specs-and-plans
-description: Use when users have approved product requirements and need a technical specification, an implementation plan, or a review of those documents before development handoff.
+description: Use when the requested deliverable is to create, materially modify, or formally review a repository technical specification or implementation plan, including requests where approved product requirements must first be validated, or when a reliable upstream development handoff explicitly selects this workflow. Do not use for ordinary architecture advice, implementation discussion, code review, progress diagnosis, or requests that merely mention PRD/spec/plan paths without making one of those repository artifacts the deliverable.
 ---
 
 # Creating Development Specs and Plans

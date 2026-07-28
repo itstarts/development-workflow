@@ -2,6 +2,22 @@
 
 本项目遵循语义化版本。六个 skill 共享 plugin 版本；每个版本分别记录 skill 与集成契约变化。
 
+## 0.1.9 - 2026-07-28
+
+### creating-development-specs-and-plans
+
+- 技术规格流程只在正式仓库 spec/plan 是交付物，或可靠上游 handoff 明确选择时触发；普通架构建议、实现讨论、代码评审、进度诊断和路径提及不再误入文档工作流。
+- PRD 批准状态继续由 Skill 激活后复验；正式文档请求即使缺少可靠批准证据也会进入门禁并失败关闭，而不是绕过正式入口。
+- 新增正式文档、可靠 handoff 和普通技术澄清三类自然发现证据；v0.1.8 负向样本未复现误触发，因此本版准确记录为触发契约加固。
+
+### routing-development-workflows
+
+- 同步正式仓库 spec/plan 的直接入口合同：即使 PRD 批准仍待复验也绕过总路由，由技术规格 Skill 失败关闭；普通技术讨论和路径提及不视为直接入口。
+
+### Repository
+
+- 将 plugin manifest、repo marketplace、README、工作流、安装指南和安全支持范围同步到 `v0.1.9`。
+
 ## 0.1.8 - 2026-07-28
 
 ### implementing-bounded-changes
