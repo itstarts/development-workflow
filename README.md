@@ -10,7 +10,7 @@ approved bounded change → implementation
 substantive development → AGENTS rule governance
 ```
 
-仓库同时提供 plugin-compatible 打包、repo marketplace、可复现验证和脱敏后的评估证据。六个 skill 职责独立；路由器只分类和交接，完整文档链通过路径与批准状态协作，受控实施入口直接执行用户已批准的边界，规则治理入口只处理有证据且逐 diff 批准的长期规则，均不依赖本机安装路径或插件缓存。
+仓库同时提供 plugin-compatible 打包、repo marketplace、可复现验证和脱敏后的评估证据。完整 plugin 还包含 reviewer 协作 Hook：它从成功的 `collaboration.spawn_agent` 结构化结果绑定当前 reviewer，在复审阶段拒绝非预期 follow-up action、错误 target 和 `functions.wait`，并在缺少直接 `collaboration.followup_task` 或 `collaboration.wait_agent` 时阻止会话假完成。六个 skill 职责独立；路由器只分类和交接，完整文档链通过路径与批准状态协作，受控实施入口直接执行用户已批准的边界，规则治理入口只处理有证据且逐 diff 批准的长期规则，均不依赖本机安装路径或插件缓存。
 
 ## Skills
 
@@ -28,11 +28,11 @@ substantive development → AGENTS rule governance
 通过 repo marketplace 安装完整 plugin bundle：
 
 ```bash
-codex plugin marketplace add itstarts/development-workflow --ref v0.1.9
+codex plugin marketplace add itstarts/development-workflow --ref v0.1.10
 codex plugin add development-workflow@development-workflow
 ```
 
-当前稳定版本为 `v0.1.9`。catalog 与 plugin entry 均固定到该不可变 tag，避免安装内容随 `main` 变化。
+当前稳定版本为 `v0.1.10`。catalog 与 plugin entry 均固定到该不可变 tag，避免安装内容随 `main` 变化。
 
 也可以通过 `skill-installer` 一次安装全部 skill：
 
@@ -40,7 +40,7 @@ codex plugin add development-workflow@development-workflow
 python3 \
   "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
   --repo itstarts/development-workflow \
-  --ref v0.1.9 \
+  --ref v0.1.10 \
   --path \
     skills/routing-development-workflows \
     skills/creating-product-requirements \

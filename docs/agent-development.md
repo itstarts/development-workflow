@@ -20,6 +20,7 @@
 | `evaluations/` | 可版本化、已脱敏的 RED/GREEN 场景与结果 |
 | `.codex/agents/` | 仓库内只读评审角色 |
 | `.codex-plugin/plugin.json` | 六个 skill 的 plugin bundle 元数据 |
+| `hooks/` | 完整 plugin 默认发现的 reviewer 协作生命周期机械门禁；只保存 Hook 配置和无外部依赖的运行脚本 |
 | `.agents/plugins/marketplace.json` | 通过 Git source 暴露根级 plugin 的 repo marketplace catalog |
 | `work/` | 本地原始评估、trace 和临时材料；禁止提交 |
 
@@ -102,6 +103,8 @@ git diff --check
 ```
 
 仓库 validator 同时校验 repo marketplace 的名称、Git source、安装策略、分类以及 plugin 名称与 manifest 的一致性。
+
+reviewer 协作 Hook 通过 plugin 根目录的默认 `hooks/hooks.json` 路径加载。Hook 输入使用 Codex 提供的 canonical `tool_name`，同时兼容带 namespace 的工具名；它只绑定 `collaboration.spawn_agent` 的成功结构化 target，并用原始 `tool_use_id` 与 target 关联 `collaboration.followup_task` 的调用前后事件。成功返回可以为空，但显式错误、调用标识或原始 target 不一致时必须进入不确定状态且不得自动重试。`SubagentStop` 的 verdict 可以先于父会话 wait 到达，但只能暂存；在同一单活跃 reviewer 状态内完成 `collaboration.wait_agent` 的调用前后关联后才消费该 verdict。若 spawn 结果包含 `agent_id`，后续 verdict 还必须匹配该标识；状态已不确定时不得猜测归因。误用 `functions.wait` 保留待处理状态，`Stop` 继续要求正确的直接调用。`SessionEnd` 只清理该会话的临时状态。源代码测试不能替代安装后新会话对 Hook 加载、信任和目标工具覆盖范围的实际验证。
 
 仓库支持 Python 3.9 及以上；验证使用项目当前 `.venv`，不重复运行第二个 Python 版本。
 
