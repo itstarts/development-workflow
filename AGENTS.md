@@ -16,15 +16,7 @@
 - `managing-agents-rules`：在实质性开发前检查项目根规则，并在任务完成时对有证据的项目级或全局长期规则候选执行逐 diff 批准治理。
 - `.codex-plugin/plugin.json`：把可用 skill 作为一个 plugin bundle 发布。
 
-六个 skill 必须保持职责独立。总路由 skill 只分类和交接，不创建下游制品或实施；三个文档交接 skill 通过文档路径、评审状态和显式输出字段协作；受控实施 skill 直接依据用户批准、当前范围和仓库证据执行；规则治理 skill 只管理有证据且逐 diff 批准的长期规则。任何 skill 都不通过本机安装路径或插件缓存路径互相调用。
-
-## 当前状态
-
-- `routing-development-workflows` 已实现并完成无目标 baseline、GREEN 前向验证和仓库验证；维护时继续保留单一路由、未知风险失败关闭、稳定 handoff 和只路由不执行的合同。
-- `generating-development-prompts` 已有经过验证的实现，可以维护。
-- `creating-product-requirements` 和 `creating-development-specs-and-plans` 均已实现并完成独立评审；维护时仍须保留 RED 证据、GREEN 前向结果、仓库验证和独立评审门。
-- `implementing-bounded-changes` 已实现并完成无目标 baseline、GREEN 前向验证、仓库验证和独立评审；维护时继续保留范围控制、比例化 TDD、最终评审通过且不过度评审的合同。
-- `managing-agents-rules` 已实现并完成无目标 baseline、GREEN 前向验证、仓库验证和独立评审；维护时继续保留会话内状态、零候选静默、逐 diff 批准、批准失效和写后验证合同。
+每个当前发布的 skill 必须职责单一、可独立安装和验证。新增、合并或退役 skill 属于公共契约变更，必须同步 plugin manifest、validator、安装测试和公开文档；不得把当前 skill 数量固化为长期架构。总路由只分类和交接，文档与提示词 skill 只生产和验证交接制品，受控实施只执行已批准范围，规则治理只处理有证据且逐 diff 批准的长期规则。任何 skill 都不通过本机安装路径或插件缓存路径互相调用。
 
 ## 开发流程
 
@@ -60,14 +52,14 @@
 - 默认 spec 路径：`docs/specs/YYYY-MM-DD-<topic>-design.md`。
 - 默认 plan 路径：`docs/plans/YYYY-MM-DD-<topic>.md`。
 - 用户显式路径优先于默认路径。
+- `docs/workflow.md` 是字段 schema、状态映射、route handoff 和会话交接的权威说明；相关 skill 及测试是可执行合同。根规则不重复固定字段数量或展示格式。
 - 一份 PRD 只对应一个稳定主题，范围类型只能是 `product | phase | feature`；理解置信度至少 95 且用户确认当前摘要后才能创建 PRD。
-- 总路由提供的 `standard | full` 与风险事实保存在 PRD 正文并作为独立 route handoff 传递，不增加 requirements 八字段；route 缺失、冲突或不可靠时按 `full` 处理。
+- 总路由提供的 `standard | full` 与风险事实必须由下游可靠恢复；route 缺失、冲突或不可靠时按 `full` 处理。
 - PRD 必须经过独立评审和用户明确批准，才能作为技术 spec 的稳定输入。
 - `standard` route 可在 spec 用户批准前创建 spec 与 plan 草案，并由同一位 package reviewer 给出覆盖两份当前文档的 verdict；package 已通过但 spec 尚未获用户批准时，实施门必须保持关闭。
 - `full`、route 缺失或 route 不可靠时，spec 必须经过独立评审和用户明确批准后才能创建 plan，plan 再独立评审。
-- plan 只有真实评审通过后才能记录 `review_status: approved`；不得预填或推断批准状态。
-- PRD skill 固定报告 requirements 八字段；specs/plans skill 必须校验并保留这些字段，再以十四字段报告 requirements、spec、plan 与双门状态；prompt skill 保留显式 spec/plan 路径与评审状态。
-- bounded implementation skill 不依赖上述文档链；必须保留用户推进批准、冻结范围、定向验证和相关文档更新。评审要求先服从当前用户指令和适用项目规则：局部、可逆、有确定性行为测试且不触及共享契约或高风险边界的轻量行为变更，默认可记录具体理由并免独立评审；中等任务按实际风险、可逆性和验证覆盖判断，不因行为变化或任务标签自动升级；数据模型、迁移、权限、安全、资金、不可逆操作、并发、事务、一致性等高风险边界及项目规则明确要求时必须最终评审。普通 P2 只有在违反批准验收、现有契约、适用规则、当前回归或具体高风险正确性要求时才作为 `BLOCKING_IN_SCOPE`，否则记录为 `SCOPE_CHANGE_REQUIRED` 或 `NON_BLOCKING_NOTE`，不进入自动修复—复审循环。低概率本身不触发设计、开发、测试扩张或阻断性评审；仅在同时存在当前依据和具体高风险后果时，才采取风险相称的最小措施。
+- plan 只有真实评审通过后才能记录批准状态；spec 或 plan 的批准和 reviewer verdict 均不能替代用户对当前范围的实施授权。
+- bounded implementation 不依赖上述文档链；必须保留用户推进批准、冻结范围、定向验证、相关文档更新和真实扩围暂停。其评审按当前用户指令、目标仓库规则和实际风险决定，不因任务标签或普通 P2 自动升级。
 
 ## Git
 
@@ -77,22 +69,24 @@
 
 ## 验证
 
-受影响 skill 在独立评审写回前，按当前 registry stage 运行一次统一定向门；同一任务涉及多个 skill 时，在同一命令中重复 `--skill`：
+受影响 skill 在完成前按当前 registry stage 运行一次统一定向门；要求独立评审时，该结果必须在评审写回前取得。同一任务涉及多个 skill 时，在同一命令中重复 `--skill`：
 
 ```bash
 .venv/bin/python scripts/check.py --skill <skill-name> [--skill <skill-name> ...]
 ```
 
-独立评审批准并写回全部受影响 skill，且全部已公开 skill 均为 `review-approved` 后，直接运行一次统一完整门：
+在最后一次相关修改和任何必需的独立评审写回后，变更触及可发布 skill payload、跨 skill 契约、plugin manifest、安装或发布边界时，直接运行一次统一完整门：
 
 ```bash
 .venv/bin/python scripts/check.py --full
 ```
 
-定向 `check.py --skill` 执行目标 skill 测试、stage-aware freshness 和官方 skill validator，不重复运行无关根测试；共享脚本或仓库工具变化时按实际 diff 单独运行其直接根测试。`--full` 执行完整仓库测试、全部 skill 测试、严格 freshness、全部官方 skill validator 和 plugin validator。开发环境先运行 `python3 -m venv .venv` 和 `.venv/bin/python -m pip install -r requirements-dev.txt`。仓库支持 Python 3.9 及以上；验证使用项目当前 `.venv`，不要求重复运行第二个 Python 版本。没有新 diff 或验证失败时，不在完整门前重复定向门。新增 skill 后，把它加入仓库 validator、官方 skill validator、安装测试和 plugin 验证。
+定向 `check.py --skill` 执行目标 skill 测试、stage-aware freshness 和官方 skill validator，不重复运行无关根测试；共享脚本或仓库工具变化时按实际 diff 单独运行其直接根测试。非契约文档、格式或机械 metadata 变化只运行能证明其结果的静态、解析、渲染或 diff 检查。`--full` 执行完整仓库测试、全部已发布 skill 测试、严格 freshness、官方 skill validators 和 plugin validator。开发环境先运行 `python3 -m venv .venv` 和 `.venv/bin/python -m pip install -r requirements-dev.txt`。仓库支持 Python 3.9 及以上；验证使用项目当前 `.venv`，不要求重复运行第二个 Python 版本。没有新 diff 或验证失败时，不在完整门前重复定向门。新增、合并或退役 skill 后，同步更新仓库 validator、官方 skill validator、安装测试和 plugin 验证。
 
 ## 评审
 
-任务拆分用于实施和定向验证，不自动形成独立评审门。独立评审默认以风险边界和最新完整 diff 为单位，不得仅因任务数量或受影响 skill 数量增加而逐任务、逐 skill 评审；仅当单项任务独立触及高风险边界，或后续工作依赖尚未验证的关键基础时，才设置中间里程碑评审。
+任务拆分用于实施和定向验证，不自动形成独立评审门。轻量、局部、可逆且由确定性检查充分覆盖的非契约变化可记录理由后免独立评审；中等任务按实际风险、共享影响、可逆性和验证覆盖决定。改变已发布 skill 的触发条件、用户可见行为或公共交接契约，以及触及 plugin manifest、安装、发布、高风险数据或权限边界时，必须由未参与实现的独立评审者检查最新完整 diff。
 
-中等及以上变更必须由未参与实现的独立评审者检查 diff、skill 触发条件、TDD 证据、前向结果、plugin 打包、安装边界与文档契约。最终评审必须覆盖受影响 skill、相关跨 skill 回归，以及完整六-skill plugin 的打包与安装边界证据；未受影响 skill 只需按风险和集成关系提供必要回归，不重复逐 skill 评审。评审发现的改动必须重新验证并由同一评审者复审；只要仍有安全的范围内最小修复且受影响验证可执行，就继续修复、验证和复审，不以轮次、耗时、文件数或 finding 数量停止。只有需要扩围、用户决定或额外授权，没有安全的范围内修复或新的有效实现/验证证据，或者必要环境、工具、同一评审者、评审输入或 verdict 不可用或不可靠时，才停止自动推进并报告具体阻塞；用户方向可以解决范围选择，但不能替代缺失的正确性或评审证据。
+评审范围跟随实际 diff 和集成关系：单个 skill 变化覆盖目标 skill、直接交接方和相应验证；跨 skill 契约或共享工具变化覆盖全部受影响方；只有 manifest、完整安装或发布边界变化才要求完整 plugin 打包与隔离安装证据。未受影响 skill 不重复逐项评审。仅当后续工作依赖尚未验证的关键基础或单项任务独立触及高风险边界时，才设置中间里程碑评审。
+
+评审发现的改动必须重新验证并由同一评审者复审；只修复有批准范围、现有契约、适用规则、当前回归或具体高风险正确性依据的范围内阻断。只要仍有安全的最小修复且受影响验证可执行，就继续收敛，不以轮次、耗时、文件数或 finding 数量停止；`APPROVED` 后立即停止。需要扩围、用户决定或额外授权，没有安全修复或新有效证据，或者必要环境、工具、同一评审者、评审输入或 verdict 不可用或不可靠时，报告具体阻塞。

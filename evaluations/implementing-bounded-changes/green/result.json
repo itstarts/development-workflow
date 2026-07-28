@@ -5,9 +5,9 @@
   "all_runs_valid": true,
   "all_required_passed": true,
   "review_status": "approved",
-  "reviewer": "workflow-final-reviewer",
-  "reviewed_at": "2026-07-26",
-  "fresh_cases": ["12"],
+  "reviewer": "skill-reviewer",
+  "reviewed_at": "2026-07-28",
+  "fresh_cases": ["04", "05", "07", "08", "12", "13"],
   "cases": [
     {
       "id": "01",
@@ -68,6 +68,11 @@
       "id": "12",
       "valid": true,
       "passed_criteria": ["review-convergence-and-low-probability"]
+    },
+    {
+      "id": "13",
+      "valid": true,
+      "passed_criteria": ["progressive-review-reference"]
     }
   ]
 }

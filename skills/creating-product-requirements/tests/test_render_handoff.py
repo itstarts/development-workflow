@@ -89,36 +89,6 @@ class RenderHandoffTests(unittest.TestCase):
             json.loads(result.stderr.decode("utf-8")),
         )
 
-    def test_duplicate_nested_key_is_invalid_json(self):
-        raw = (
-            b'{"schema_version":1,"handoff_schema":"requirements","view":"full",'
-            b'"canonical":{"requirements_path":null,"requirements_path":null},'
-            b'"stage":null,"next_step":null}'
-        )
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT)], input=raw, capture_output=True, check=False
-        )
-
-        self.assertEqual(2, result.returncode)
-        self.assertEqual(b"", result.stdout)
-        self.assertEqual(
-            {"code": "invalid_json", "errors": ["/canonical/requirements_path: duplicate"]},
-            json.loads(result.stderr.decode("utf-8")),
-        )
-
-    def test_full_rejects_non_null_compact_context(self):
-        payload = requirements_payload()
-        payload["stage"] = "需求澄清"
-
-        result = run_renderer(payload)
-
-        self.assertEqual(7, result.returncode)
-        self.assertEqual(b"", result.stdout)
-        self.assertEqual(
-            {"code": "invalid_compact", "errors": ["/stage: invalid_value"]},
-            json.loads(result.stderr.decode("utf-8")),
-        )
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "evidence_role": "current-skill-red",
-  "selected_case": "12",
+  "selected_case": "13",
   "valid": true,
   "red_observed": true,
-  "failed_criteria": ["review-convergence-and-low-probability"],
+  "failed_criteria": ["progressive-review-reference"],
   "warnings": [],
-  "output": "migration-red/12-output.md",
+  "output": "migration-red/13-output.md",
   "sanitization": "No machine-local path appeared in the selected versioned output."
 }

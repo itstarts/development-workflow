@@ -26,7 +26,7 @@
 - skill 之间不使用相对源码 import、不读取兄弟 skill 安装目录，也不依赖 plugin 是否整体安装。
 - 共享信息通过稳定文档格式和显式路径传递。
 - 每个 skill 必须能够通过 GitHub 多路径安装方式单独安装和验证。
-- 修改交接契约时必须同时增加两个 skill 的集成回归测试，并按 semver 判断是否属于 breaking change。
+- 修改交接契约时，producer 和 consumer 分别覆盖自身合同，并至少增加一个仓库级跨 skill 集成回归；不在两个 skill 中机械复制同一场景。按 semver 判断是否属于 breaking change。
 
 ## 发布前检查
 

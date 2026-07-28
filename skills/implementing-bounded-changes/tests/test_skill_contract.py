@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_PATH = ROOT / "SKILL.md"
+REVIEW_REFERENCE_PATH = ROOT / "references" / "independent-review.md"
 
 
 def read_skill() -> str:
@@ -16,6 +17,11 @@ def read_review_section() -> str:
     start = skill.index("### 7. classify the review requirement")
     end = skill.index("### 8. complete truthfully")
     return skill[start:end]
+
+
+def read_review_contract() -> str:
+    reference = REVIEW_REFERENCE_PATH.read_text(encoding="utf-8").casefold()
+    return f"{read_review_section()}\n{reference}"
 
 
 class ImplementingBoundedChangesContractTests(unittest.TestCase):
@@ -235,8 +241,30 @@ class ImplementingBoundedChangesContractTests(unittest.TestCase):
         self.assertIn("do not claim", skill)
         self.assertIn("latest complete diff", skill)
 
+    def test_detailed_review_contract_is_conditionally_reachable(self):
+        skill = read_skill().casefold()
+
+        self.assertTrue(
+            REVIEW_REFERENCE_PATH.is_file(),
+            "required-review details must live in one direct bundled reference",
+        )
+        review = REVIEW_REFERENCE_PATH.read_text(encoding="utf-8").casefold()
+        self.assertIn("[references/independent-review.md]", skill)
+        self.assertIn("when independent review is required", skill)
+        self.assertIn("read [references/independent-review.md]", skill)
+        for phrase in (
+            "`blocking_in_scope`",
+            "exactly one handling owner",
+            "same reviewer",
+            "once approved",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, review)
+        self.assertIn("low-probability scenario", skill)
+        self.assertIn("design, implementation, or test expansion", skill)
+
     def test_final_review_is_risk_matched_without_over_reviewing(self):
-        review = read_review_section()
+        review = read_review_contract()
 
         for phrase in (
             "higher-priority user instructions and applicable repository rules",
@@ -275,7 +303,7 @@ class ImplementingBoundedChangesContractTests(unittest.TestCase):
         self.assertNotIn("any medium-or-higher task", review)
 
     def test_only_blocking_findings_enter_the_repair_review_loop(self):
-        review = read_review_section()
+        review = read_review_contract()
 
         for phrase in (
             "`blocking_in_scope`",
@@ -292,7 +320,7 @@ class ImplementingBoundedChangesContractTests(unittest.TestCase):
                 self.assertIn(phrase, review)
 
     def test_review_automation_converges_until_approved_or_a_real_blocker(self):
-        skill = read_skill().casefold()
+        skill = read_review_contract()
 
         for phrase in (
             "as long as a safe minimum in-scope fix remains",
@@ -325,7 +353,7 @@ class ImplementingBoundedChangesContractTests(unittest.TestCase):
         self.assertIn("unrelated pre-existing failures", skill)
 
     def test_review_findings_require_exactly_one_owner_without_changing_p2_boundary(self):
-        review = read_review_section()
+        review = read_review_contract()
 
         for required in (
             "exactly one handling owner",

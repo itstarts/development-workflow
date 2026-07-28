@@ -2073,7 +2073,7 @@ class RepositoryContractTests(unittest.TestCase):
             "RED→GREEN→REFACTOR",
             "creating-product-requirements",
             "PRD",
-            "六个 skill",
+            "不得把当前 skill 数量固化为长期架构",
             "managing-agents-rules",
             "不得依赖 `~/.codex/plugins/cache/`",
             "不得创建或操作用户可见 Codex task/thread",
@@ -2105,7 +2105,7 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("repository validation passed", result.stdout)
 
-    def test_six_skill_workflow_docs_and_final_reviewer_are_current(self):
+    def test_current_workflow_docs_and_final_reviewer_are_current(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         rules = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
@@ -2120,7 +2120,7 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("PRD → spec+plan technical package → development prompt", readme)
         self.assertIn("approved bounded change → implementation", readme)
         self.assertIn("AGENTS rule governance", readme)
-        self.assertIn("六个 skill", rules)
+        self.assertIn("不得把当前 skill 数量固化为长期架构", rules)
         self.assertIn("两个 authoring skill", reviewer)
         self.assertIn("prompt skill", reviewer)
         self.assertIn("bounded implementation skill", reviewer)
@@ -2339,9 +2339,20 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("只有 `pause` 即时打断用户", prompt)
 
     def test_active_execution_contracts_share_review_convergence_and_low_probability_boundary(self):
-        bounded = (
-            ROOT / "skills" / "implementing-bounded-changes" / "SKILL.md"
-        ).read_text(encoding="utf-8").casefold()
+        bounded = "\n".join(
+            (
+                (
+                    ROOT / "skills" / "implementing-bounded-changes" / "SKILL.md"
+                ).read_text(encoding="utf-8"),
+                (
+                    ROOT
+                    / "skills"
+                    / "implementing-bounded-changes"
+                    / "references"
+                    / "independent-review.md"
+                ).read_text(encoding="utf-8"),
+            )
+        ).casefold()
         plan_contract = "\n".join(
             (
                 (
