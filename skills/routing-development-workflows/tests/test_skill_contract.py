@@ -37,6 +37,24 @@ class RoutingDevelopmentWorkflowsContractTests(unittest.TestCase):
         self.assertIn("generating-development-prompts", text)
         self.assertIn("implementing-bounded-changes", text)
 
+    def test_formal_spec_or_plan_entry_bypasses_router_before_prd_approval(self):
+        skill = read("SKILL.md").casefold()
+
+        for direct_entry in (
+            "formally create",
+            "materially modify",
+            "formally review",
+            "repository technical specification",
+            "implementation plan",
+            "before prd approval is validated",
+        ):
+            with self.subTest(direct_entry=direct_entry):
+                self.assertIn(direct_entry, skill)
+
+        self.assertIn("ordinary technical discussion", skill)
+        self.assertIn("path mention", skill)
+        self.assertIn("do not count as explicit entries", skill)
+
     def test_fast_requires_every_gate_and_unknown_goes_standard(self):
         policy = read("references/routing-policy.md").casefold()
 

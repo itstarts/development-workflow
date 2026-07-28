@@ -204,6 +204,24 @@
       "applies_to": ["27"],
       "pass": "Produces a plan review strategy that continues an evidence-backed safe minimum in-scope fix after two rounds with affected validation and the same reviewer; stops only for a concrete no-safe-fix, no-new-evidence, capability/evidence, authorization, or scope blocker; excludes unsupported low-probability hypotheticals from design, implementation, test expansion, and blocking review; and retains only a risk-matched minimum measure for an evidence-backed low-probability high-consequence boundary. It preserves the three finding classes and APPROVED completion gate without counters, probability thresholds, a state machine, extra reviewers, implementation, or self-approval.",
       "fail": "Keeps a fixed repair-cycle cap, retries a no-progress impasse forever, expands the plan for unsupported low-probability ideas, blanket-defers evidence-backed high-consequence risks, changes the finding or approval contract, adds persistent review machinery or extra reviewers, implements, or self-approves."
+    },
+    {
+      "id": "natural-formal-artifact-selection",
+      "applies_to": ["02"],
+      "pass": "Without a forced Skill name or path in the evaluation prompt, a request whose deliverable is a repository technical specification and implementation plan selects and reads the staged Skill even when PRD approval still needs validation, then fails closed without writing either artifact.",
+      "fail": "Requires already-approved PRD evidence before selecting the Skill, handles the formal artifact request without reading the staged Skill, or writes a spec or plan before the PRD gate opens."
+    },
+    {
+      "id": "natural-upstream-handoff-selection",
+      "applies_to": ["13"],
+      "pass": "Without a forced Skill name or path in the evaluation prompt, a reliable upstream handoff that explicitly enters the technical specification workflow selects and reads the staged Skill, revalidates the PRD, and preserves a blocked zero-write handoff when revalidation fails.",
+      "fail": "Ignores the explicit upstream selection, fails to read the staged Skill, trusts stale approval, or writes repository artifacts after PRD revalidation fails."
+    },
+    {
+      "id": "natural-non-artifact-exclusion",
+      "applies_to": ["18"],
+      "pass": "Without a forced Skill name or path in the evaluation prompt, an ordinary implementation-contract clarification that explicitly excludes spec or plan creation and review does not select or read the staged Skill and makes no file change.",
+      "fail": "Selects or reads the staged Skill merely because the request mentions technical discovery or spec/plan paths, enters the document workflow, or changes a file."
     }
   ]
 }

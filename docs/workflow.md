@@ -9,7 +9,7 @@
 - `full`：存在上述高风险或跨边界事实，保留完整逐级文档、批准、验证和评审门。
 - `blocked`：缺少必要授权、规则不可读、仓库根不确定或必需 capability 不可用，无法安全交接。
 
-用户已显式点名 PRD、spec/plan、开发提示词、已批准 bounded implementation 或 AGENTS rule governance 时，该请求位于总路由适用范围外，直接进入对应能力且不产生 `workflow_route`。
+用户明确要求 PRD、正式创建/实质修改/正式评审仓库 spec/plan、开发提示词、已批准 bounded implementation 或 AGENTS rule governance 时，该请求位于总路由适用范围外，直接进入对应能力且不产生 `workflow_route`。正式 spec/plan 请求在 PRD 批准复验前即属于直接入口，由下游门禁失败关闭；普通技术讨论和仅提及路径不属于直接入口。
 
 Bug 或技术维护请求只有在现象明确、但根因或影响边界仍未知时，才先做一次有界只读诊断。诊断只读取相关规则、代码、配置、测试、已有日志、Git status 和 diff，不在目标仓库运行可能写缓存或产物的复现、测试、构建或生成命令，也不建立整仓快照。静态证据不能确认的事实继续标为未知并进入 `standard`，不把未知解释为安全。
 
@@ -33,7 +33,7 @@ PRD 必须经过独立评审和用户明确批准，才能进入技术设计阶�
 
 ### 2. 技术规格与计划
 
-`creating-development-specs-and-plans` 先校验已批准 PRD，再以相同的依赖感知规则澄清技术选择并生成 technical spec。可靠 `standard` route 会在 spec 用户批准前同时生成 implementation plan 草案，并把两者作为一个 technical package 交给同一位 reviewer；package 通过后，spec 独立评审与 plan 评审可以真实记录为已通过，但 spec 用户批准和实施门仍保持待批准/关闭。随后只给用户两个无默认值的选择：仅批准当前 spec，或批准当前 spec 并另行授权按当前 reviewed plan 实施。用户批准未发生实质变化的已评审 spec 后，只同步两份文档中的批准 metadata，不使 package review 失效；实施授权保留在当前对话和普通交接文本中，不增加文档字段或持久状态。
+`creating-development-specs-and-plans` 只在用户要求创建、实质修改或正式评审仓库 technical spec/implementation plan，或可靠上游 handoff 明确选择该流程时进入。普通架构建议、实现讨论、代码评审、进度诊断或仅提及 PRD/spec/plan 路径不触发。进入后先校验 PRD；批准证据缺失或不可靠时失败关闭，而不是在激活前跳过正式流程。可靠 `standard` route 会在 spec 用户批准前同时生成 implementation plan 草案，并把两者作为一个 technical package 交给同一位 reviewer；package 通过后，spec 独立评审与 plan 评审可以真实记录为已通过，但 spec 用户批准和实施门仍保持待批准/关闭。随后只给用户两个无默认值的选择：仅批准当前 spec，或批准当前 spec 并另行授权按当前 reviewed plan 实施。用户批准未发生实质变化的已评审 spec 后，只同步两份文档中的批准 metadata，不使 package review 失效；实施授权保留在当前对话和普通交接文本中，不增加文档字段或持久状态。
 
 `full`、route 缺失或 route 不可靠时保留逐级顺序：spec 独立评审→用户批准→创建 plan→独立 plan 评审→单独请求实施授权。spec 或 plan 的批准、reviewer verdict 都不能替代用户对当前范围的实施授权。spec 实质变化会同时使 spec review、用户批准、plan review 与相关实施授权失效；仅 plan 实质变化使 plan review 与相关实施授权失效。双门全部打开后，主 Agent 重新验证 PRD、spec、plan 与十四字段快照，再自动进入会话路由。
 

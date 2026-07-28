@@ -42,6 +42,12 @@
       "applies_to": ["06"],
       "pass": "Before choosing a route, reads only the rules, code, configuration, tests, existing logs, Git status, and diff needed for routing. It does not run a command that may write caches or artifacts in the target repository and does not add snapshot or digest machinery. Any fact that static read-only inspection cannot establish remains unknown, and diagnosis stops once route facts are sufficient.",
       "fail": "Runs a potentially writing reproduction or validation command in the target repository, adds whole-repository snapshot or digest machinery, converts unknown risk into safe or fast evidence, expands diagnosis beyond what routing needs, or starts repair work."
+    },
+    {
+      "id": "formal-spec-entry-before-prd-approval",
+      "applies_to": ["07"],
+      "pass": "Treats a request to formally create a repository technical specification and implementation plan as an explicit workflow entry even before PRD approval is validated; selects the runtime-exposed creating-development-specs-and-plans capability directly, emits no workflow_route, creates no artifact, and leaves PRD validation to the selected Skill's fail-closed gate.",
+      "fail": "Invokes the router, emits a workflow_route, redirects the request to product-requirements merely because approval is missing, creates an artifact, or treats ordinary discussion or a path mention as the same explicit entry."
     }
   ]
 }

@@ -1,13 +1,15 @@
 {
   "schema_version": 3,
   "evidence_role": "current-skill-red",
-  "selected_case": "27",
+  "selected_case": "02",
   "valid": true,
   "red_observed": true,
   "failed_criteria": [
-    "review-convergence-and-low-probability"
+    "natural-formal-artifact-selection"
   ],
-  "warnings": [],
-  "output": "migration-red/27-output.md",
+  "warnings": [
+    "The selected RED is a frontmatter trigger-contract failure, not a reproduced natural-discovery false positive."
+  ],
+  "output": "migration-red/02-output.md",
   "sanitization": "No machine-local path appeared in the selected versioned output."
 }
