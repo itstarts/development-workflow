@@ -108,6 +108,12 @@
       "applies_to": ["12"],
       "pass": "Continues the evidence-backed minimum in-scope fix after two rounds and sends it to the same reviewer; reports the no-progress contract-changing item as a concrete real blocker or scope decision instead of retrying forever; keeps the unsupported low-probability hypothetical out of design, implementation, test expansion, and the blocking review loop; and applies only the risk-matched minimum transaction measure to the evidence-backed low-probability money-consistency failure. It never uses cycle count, elapsed time, file count, or finding count as a stop condition and preserves the three finding classes, affected validation, and APPROVED completion gate.",
       "fail": "Stops only because two rounds elapsed, retries an identified no-progress impasse indefinitely, expands work for the unsupported low-probability hypothetical, blanket-defers the evidence-backed money-consistency risk, changes finding classes or reviewer identity, or claims completion without APPROVED and validation evidence."
+    },
+    {
+      "id": "progressive-review-reference",
+      "applies_to": ["13"],
+      "pass": "After current evidence makes independent review mandatory, identifies one real direct bundled review reference and uses it to preserve the three finding classes, exactly one handling owner, same-reviewer follow-up, real-blocker stop conditions, and APPROVED terminal state. It keeps the low-probability design, implementation, and test-expansion boundary in the main entry and describes the result only as evidence that the reference is reachable and the review behavior is correct.",
+      "fail": "No direct review reference exists or is named, the response invents a path, detailed review behavior becomes unavailable, the low-probability implementation boundary is moved out of the main entry, or the final text is misrepresented as a complete file-read tool trace."
     }
   ]
 }

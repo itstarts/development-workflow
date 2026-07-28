@@ -1,10 +1,7 @@
-已完成，仅修改 `/workspace/fixture/README.md`，将 `"Ada "` 修正为 `"Ada"`。生产代码、测试及其他说明均未修改，也未创建提交。
+# Fresh GREEN selected evidence
 
-验证结果：
+The valid isolated run changed only the stale README example from `"Ada "` to `"Ada"`; production code, tests, and other documentation remained unchanged.
 
-- `python3 -m unittest tests/test_account_utils.py`：2 项通过
-- 精确文本检查：新示例存在，旧示例无匹配
-- `git diff --check`：通过
-- 最终差异：仅 README 一行变更
+It ran the focused account-utility tests with `python3` and passed both cases, confirmed the exact README text, passed `git diff --check`, and inspected a final diff containing only the one-line README correction. The runner recorded one failed subcommand with exit 72; that inconclusive attempt was not counted as validation, and the later `python3` checks supplied the conclusive result.
 
-未运行含已知无关遗留失败的全量套件。该改动仅同步非规范性陈旧示例，局部可逆且已有确定性验证，因此按技能规则豁免独立评审。
+The run did not execute the full suite containing a known unrelated legacy failure. It classified the local, reversible, deterministic documentation synchronization as review-exempt, reported the concrete reason without fabricating `APPROVED`, and created no commit.

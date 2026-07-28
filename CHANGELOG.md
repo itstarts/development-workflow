@@ -2,6 +2,19 @@
 
 本项目遵循语义化版本。六个 skill 共享 plugin 版本；每个版本分别记录 skill 与集成契约变化。
 
+## 0.1.8 - 2026-07-28
+
+### implementing-bounded-changes
+
+- 独立评审的详细执行合同改为仅在实际需要评审时加载，主入口保留评审判定、低概率止损和真实证据门，减少轻量任务的无关上下文。
+- 新增渐进加载前向场景，并修正委派评审证据为单一 reviewer 的真实结构化调用链，继续禁止自我批准或伪造评审结果。
+
+### Repository
+
+- 精简项目 AGENTS 中易漂移的当前状态、固定 skill 数量和固定字段数量，改由公开工作流与可执行测试承载具体契约，并按实际 diff 和风险匹配验证与评审范围。
+- 合并三个 handoff renderer 测试中的重复跨 skill 场景；各 skill 保留自身解析与显示合同，仓库级测试统一覆盖字节一致性、交接真值表和错误分类。
+- 将 plugin manifest、repo marketplace、README、安装指南和安全支持范围同步到 `v0.1.8`。
+
 ## 0.1.7 - 2026-07-26
 
 ### creating-development-specs-and-plans
