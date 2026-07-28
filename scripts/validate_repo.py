@@ -24,6 +24,8 @@ REQUIRED_ROOT_FILES = (
     "tests/AGENTS.md",
     "evaluations/AGENTS.md",
     ".codex-plugin/plugin.json",
+    "hooks/hooks.json",
+    "hooks/collaboration_guard.py",
     ".agents/plugins/marketplace.json",
     ".codex/agents/skill-reviewer.toml",
     ".codex/agents/final-reviewer.toml",
@@ -169,6 +171,42 @@ def validate_plugin_marketplace(
         errors.append("invalid plugin marketplace: install policy is missing or incorrect")
     if entry.get("category") != "Productivity":
         errors.append("invalid plugin marketplace: category must be Productivity")
+
+
+def validate_plugin_hooks(path: Path, errors: list[str]) -> None:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"invalid plugin hooks: {exc}")
+        return
+    hooks = payload.get("hooks") if isinstance(payload, dict) else None
+    expected_events = {
+        "PreToolUse",
+        "PostToolUse",
+        "SubagentStop",
+        "Stop",
+        "SessionEnd",
+    }
+    if not isinstance(hooks, dict) or set(hooks) != expected_events:
+        errors.append("invalid plugin hooks: collaboration lifecycle events are incomplete")
+        return
+    expected_command = "$PLUGIN_ROOT/hooks/collaboration_guard.py"
+    for event in sorted(expected_events):
+        groups = hooks.get(event)
+        if not isinstance(groups, list) or len(groups) != 1:
+            errors.append(f"invalid plugin hooks: {event} must have one handler group")
+            continue
+        handlers = groups[0].get("hooks") if isinstance(groups[0], dict) else None
+        if not isinstance(handlers, list) or len(handlers) != 1:
+            errors.append(f"invalid plugin hooks: {event} must have one command handler")
+            continue
+        handler = handlers[0]
+        if (
+            not isinstance(handler, dict)
+            or handler.get("type") != "command"
+            or expected_command not in str(handler.get("command", ""))
+        ):
+            errors.append(f"invalid plugin hooks: {event} must invoke the guard")
 
 
 def stage_skill_payloads(skill_roots: Sequence[Path], codex_home: Path) -> None:
@@ -1005,6 +1043,10 @@ def validate(
                 errors.append("plugin skills path must be ./skills/")
             if not re.fullmatch(r"\d+\.\d+\.\d+", str(manifest.get("version", ""))):
                 errors.append("plugin version must be strict semver")
+
+    hooks_path = ROOT / "hooks" / "hooks.json"
+    if hooks_path.is_file():
+        validate_plugin_hooks(hooks_path, errors)
 
     marketplace_path = ROOT / ".agents" / "plugins" / "marketplace.json"
     if marketplace_path.is_file():

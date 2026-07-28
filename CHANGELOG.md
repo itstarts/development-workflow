@@ -2,6 +2,15 @@
 
 本项目遵循语义化版本。六个 skill 共享 plugin 版本；每个版本分别记录 skill 与集成契约变化。
 
+## 0.1.10 - 2026-07-29
+
+### Repository
+
+- 完整 plugin 新增 reviewer 协作 Hook：从成功的 `collaboration.spawn_agent` 结构化结果绑定当前 target，复审只放行同一 target 的直接 `collaboration.followup_task`，并要求随后直接调用 `collaboration.wait_agent`。
+- 误用 `functions.wait`、非预期 follow-up action 或错误 target 时失败关闭并保留待处理状态；`Stop` 阻止缺少 follow-up 或 wait 的会话假完成。`followup_task` 返回显式错误或无法与原始 `tool_use_id`、target 关联时不自动重试。
+- `SubagentStop` 先到时只暂存 verdict，直到父会话的直接 `wait_agent` 完成调用前后关联才消费；第二 reviewer 导致身份不确定后不再接受后续 verdict 猜测归因。
+- 增加离线 Hook 生命周期回归、manifest/仓库校验和安装边界说明；真实 Hook 加载、信任与目标工具覆盖仍需安装后的新会话验证。
+
 ## 0.1.9 - 2026-07-28
 
 ### creating-development-specs-and-plans

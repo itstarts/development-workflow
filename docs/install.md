@@ -13,13 +13,15 @@
 仓库根目录的 `.agents/plugins/marketplace.json` 把六个 skill 作为一个 `development-workflow` plugin bundle 发布。先添加 repo marketplace，再安装 plugin：
 
 ```bash
-codex plugin marketplace add itstarts/development-workflow --ref v0.1.9
+codex plugin marketplace add itstarts/development-workflow --ref v0.1.10
 codex plugin add development-workflow@development-workflow
 ```
 
-当前稳定版本为 `v0.1.9`，catalog 和 plugin entry 均固定到同一个已验证 tag。`codex plugin marketplace add ... --ref <tag>` 只固定 marketplace catalog 的快照，不能覆盖 entry 自己的 plugin Git ref。发布后续不可变 tag 时，维护者必须先把 `.agents/plugins/marketplace.json` 中的 `source.ref` 更新为与 manifest 版本一致的 tag，完成候选验证后再创建该 tag；使用者随后以同一个 `--ref <tag>` 添加 catalog。
+当前稳定版本为 `v0.1.10`，catalog 和 plugin entry 均固定到同一个已验证 tag。`codex plugin marketplace add ... --ref <tag>` 只固定 marketplace catalog 的快照，不能覆盖 entry 自己的 plugin Git ref。发布后续不可变 tag 时，维护者必须先把 `.agents/plugins/marketplace.json` 中的 `source.ref` 更新为与 manifest 版本一致的 tag，完成候选验证后再创建该 tag；使用者随后以同一个 `--ref <tag>` 添加 catalog。
 
-安装完成后启动新的 Codex 会话，使 plugin 和 skill 列表重新加载。以上命令会修改当前用户的 Codex marketplace 和 plugin 安装状态；只在明确希望安装完整 bundle 时执行。
+安装完成后启动新的 Codex 会话，使 plugin、skill 和 Hook 重新加载，并在 Codex 要求时确认信任该 Hook。以上命令会修改当前用户的 Codex marketplace 和 plugin 安装状态；只在明确希望安装完整 bundle 时执行。
+
+完整 plugin 的 reviewer 协作 Hook 只在运行时实际覆盖对应本地 function tool 时生效。它对已覆盖的调用执行失败关闭：复审必须使用已绑定 target 的直接 `collaboration.followup_task`，随后直接使用 `collaboration.wait_agent`；误用 `functions.wait` 会被拒绝，未完成的协作步骤会由 `Stop` 阻止假完成。单独通过 `skill-installer` 安装 skill 不会安装这个 Hook。
 
 ## 通过 skill-installer 安装全部 skill
 
@@ -27,7 +29,7 @@ codex plugin add development-workflow@development-workflow
 python3 \
   "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
   --repo itstarts/development-workflow \
-  --ref v0.1.9 \
+  --ref v0.1.10 \
   --path \
     skills/routing-development-workflows \
     skills/creating-product-requirements \
@@ -47,7 +49,7 @@ python3 \
 python3 \
   "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
   --repo itstarts/development-workflow \
-  --ref v0.1.9 \
+  --ref v0.1.10 \
   --path skills/creating-product-requirements
 ```
 
@@ -90,7 +92,7 @@ installer 在目标 skill 目录已存在时会停止：
 1. 把待发布 plugin 放入临时 marketplace root。验证未提交候选时，entry 必须指向该候选的本地快照或临时 Git commit；不能用远端 `main` 的安装结果替代当前候选证据。
 2. 使用临时 `CODEX_HOME` 执行 `codex plugin marketplace add <temporary-marketplace-root>` 和 `codex plugin add <plugin-name>@<marketplace-name>`。
 3. 在 `<temporary-CODEX_HOME>/plugins/cache/<marketplace-name>/<plugin-name>/<version-or-local>` 找到 CLI 实际安装的副本，对该目录运行官方 plugin validator。
-4. 将已安装副本的 `.codex-plugin/` 和 `skills/` 与待发布候选逐文件比较；validator 通过且没有 missing、extra 或 different，才证明当前候选经过真实安装。
-5. 正式安装后启动新的 Codex 会话，并确认 plugin 及六个 skill 均可见。
+4. 将已安装副本的 `.codex-plugin/`、`hooks/` 和 `skills/` 与待发布候选逐文件比较；validator 通过且没有 missing、extra 或 different，才证明当前候选经过真实安装。
+5. 正式安装后启动新的 Codex 会话，并确认 plugin、六个 skill 和 reviewer 协作 Hook 均已加载。Hook 是否覆盖目标工具必须通过该新会话中的实际调用验证，不能仅凭源文件或安装目录声明成立。
 
 仓库开发不得直接修改 `~/.codex/skills` 中的安装副本；源代码变更只在本仓库完成。

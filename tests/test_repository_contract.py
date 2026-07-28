@@ -1011,6 +1011,8 @@ class RepositoryContractTests(unittest.TestCase):
             ROOT / "tests" / "AGENTS.md",
             ROOT / "evaluations" / "AGENTS.md",
             ROOT / ".codex-plugin" / "plugin.json",
+            ROOT / "hooks" / "hooks.json",
+            ROOT / "hooks" / "collaboration_guard.py",
             ROOT / ".agents" / "plugins" / "marketplace.json",
             ROOT / ".codex" / "agents" / "skill-reviewer.toml",
             ROOT / ".codex" / "agents" / "final-reviewer.toml",
@@ -1046,6 +1048,42 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertLessEqual(len(default_prompts), 3)
         self.assertTrue(all(isinstance(prompt, str) for prompt in default_prompts))
         self.assertTrue(all(len(prompt) <= 128 for prompt in default_prompts))
+
+    def test_plugin_hook_contract_uses_the_guard_for_collaboration_lifecycle_events(self):
+        hook_config = json.loads(
+            (ROOT / "hooks" / "hooks.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(
+            {"PreToolUse", "PostToolUse", "SubagentStop", "Stop", "SessionEnd"},
+            set(hook_config["hooks"]),
+        )
+        for event in ("PreToolUse", "PostToolUse", "SubagentStop", "Stop", "SessionEnd"):
+            handlers = hook_config["hooks"][event]
+            self.assertEqual(1, len(handlers))
+            command_hooks = handlers[0]["hooks"]
+            self.assertEqual(1, len(command_hooks))
+            command = command_hooks[0]
+            self.assertEqual("command", command["type"])
+            self.assertIn("$PLUGIN_ROOT/hooks/collaboration_guard.py", command["command"])
+        self.assertIn("followup_task", hook_config["hooks"]["PreToolUse"][0]["matcher"])
+        self.assertIn("wait_agent", hook_config["hooks"]["PreToolUse"][0]["matcher"])
+        self.assertIn("spawn_agent", hook_config["hooks"]["PostToolUse"][0]["matcher"])
+
+    def test_repository_validator_rejects_an_incomplete_plugin_hook_contract(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            repository = copy_repository(Path(temporary_directory))
+            hook_path = repository / "hooks" / "hooks.json"
+            hook_config = json.loads(hook_path.read_text(encoding="utf-8"))
+            del hook_config["hooks"]["Stop"]
+            hook_path.write_text(
+                json.dumps(hook_config, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+
+            result = run_repository_validator(repository)
+
+        self.assertEqual(1, result.returncode)
+        self.assertIn("collaboration lifecycle events are incomplete", result.stderr)
 
     def test_plugin_marketplace_exposes_the_root_plugin_from_git(self):
         manifest = json.loads(
