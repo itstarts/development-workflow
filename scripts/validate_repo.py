@@ -207,6 +207,17 @@ def validate_plugin_hooks(path: Path, errors: list[str]) -> None:
             or expected_command not in str(handler.get("command", ""))
         ):
             errors.append(f"invalid plugin hooks: {event} must invoke the guard")
+            continue
+        timeout = handler.get("timeout")
+        if event == "SessionEnd" and (
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (int, float))
+            or timeout <= 0
+            or timeout > 3
+        ):
+            errors.append(
+                "invalid plugin hooks: SessionEnd timeout must not exceed 3 seconds"
+            )
 
 
 def stage_skill_payloads(skill_roots: Sequence[Path], codex_home: Path) -> None:

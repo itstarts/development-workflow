@@ -52,7 +52,7 @@
           {
             "type": "command",
             "command": "python3 \"$PLUGIN_ROOT/hooks/collaboration_guard.py\"",
-            "timeout": 5
+            "timeout": 3
           }
         ]
       }

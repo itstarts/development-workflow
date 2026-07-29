@@ -104,7 +104,9 @@ git diff --check
 
 仓库 validator 同时校验 repo marketplace 的名称、Git source、安装策略、分类以及 plugin 名称与 manifest 的一致性。
 
-reviewer 协作 Hook 通过 plugin 根目录的默认 `hooks/hooks.json` 路径加载。Hook 输入使用 Codex 提供的 canonical `tool_name`，同时兼容带 namespace 的工具名；它只绑定 `collaboration.spawn_agent` 的成功结构化 target，并用原始 `tool_use_id` 与 target 关联 `collaboration.followup_task` 的调用前后事件。成功返回可以为空，但显式错误、调用标识或原始 target 不一致时必须进入不确定状态且不得自动重试。`SubagentStop` 的 verdict 可以先于父会话 wait 到达，但只能暂存；在同一单活跃 reviewer 状态内完成 `collaboration.wait_agent` 的调用前后关联后才消费该 verdict。若 spawn 结果包含 `agent_id`，后续 verdict 还必须匹配该标识；状态已不确定时不得猜测归因。误用 `functions.wait` 保留待处理状态，`Stop` 继续要求正确的直接调用。`SessionEnd` 只清理该会话的临时状态。源代码测试不能替代安装后新会话对 Hook 加载、信任和目标工具覆盖范围的实际验证。
+reviewer 协作 Hook 通过 plugin 根目录的默认 `hooks/hooks.json` 路径加载。Hook 输入使用 Codex 提供的 canonical `tool_name`，同时兼容带 namespace 的工具名；它只绑定 `collaboration.spawn_agent` 的成功结构化 target，并用原始 `tool_use_id` 与 target 关联 `collaboration.followup_task` 的调用前后事件。成功返回可以为空，但显式错误、调用标识或原始 target 不一致时必须进入不确定状态且不得自动重试。`SubagentStop` 的 verdict 可以先于父会话 wait 到达，但只能暂存；在同一单活跃 reviewer 状态内完成 `collaboration.wait_agent` 的调用前后关联后才消费该 verdict。若 spawn 结果包含 `agent_id`，后续 verdict 还必须匹配该标识；状态已不确定时不得猜测归因。误用 `functions.wait` 保留待处理状态，`Stop` 继续要求正确的直接调用。
+
+事件状态机是主路径。若运行时未为 collaboration tool 派发 `PreToolUse`、`PostToolUse` 或 `SubagentStop`，且当前 session 没有持久化 guard state，`Stop` 只审计其输入所指 transcript 中与当前 `turn_id` 匹配的 `response_item`：从 reviewer spawn 的结构化结果恢复 canonical target，并要求每个 verdict 阶段都有可关联的 direct `wait_agent`；`CHANGES_REQUESTED` 后还必须存在同 target、成功返回的 direct `followup_task`，再进入下一阶段。识别 reviewer 后遇到缺失、歧义或无法关联的数据会失败关闭；未识别 reviewer 时不把 transcript 不可用误判为协作失败。transcript JSONL 是运行时实现细节而非稳定公共 schema，因此该兜底不能替代运行时对专业 collaboration tool 的 Hook 事件覆盖，格式变化需通过真实新会话探针发现并同步适配。`SessionEnd` 只清理该会话的临时状态，超时遵循运行时最多 3 秒的限制。源代码测试不能替代安装后新会话对 Hook 加载、信任和目标工具覆盖范围的实际验证。
 
 仓库支持 Python 3.9 及以上；验证使用项目当前 `.venv`，不重复运行第二个 Python 版本。
 
