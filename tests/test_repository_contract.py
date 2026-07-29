@@ -1065,6 +1065,7 @@ class RepositoryContractTests(unittest.TestCase):
             command = command_hooks[0]
             self.assertEqual("command", command["type"])
             self.assertIn("$PLUGIN_ROOT/hooks/collaboration_guard.py", command["command"])
+            self.assertEqual(3 if event == "SessionEnd" else 5, command["timeout"])
         self.assertIn("followup_task", hook_config["hooks"]["PreToolUse"][0]["matcher"])
         self.assertIn("wait_agent", hook_config["hooks"]["PreToolUse"][0]["matcher"])
         self.assertIn("spawn_agent", hook_config["hooks"]["PostToolUse"][0]["matcher"])
@@ -1084,6 +1085,22 @@ class RepositoryContractTests(unittest.TestCase):
 
         self.assertEqual(1, result.returncode)
         self.assertIn("collaboration lifecycle events are incomplete", result.stderr)
+
+    def test_repository_validator_rejects_session_end_timeout_above_runtime_limit(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            repository = copy_repository(Path(temporary_directory))
+            hook_path = repository / "hooks" / "hooks.json"
+            hook_config = json.loads(hook_path.read_text(encoding="utf-8"))
+            hook_config["hooks"]["SessionEnd"][0]["hooks"][0]["timeout"] = 4
+            hook_path.write_text(
+                json.dumps(hook_config, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+
+            result = run_repository_validator(repository)
+
+        self.assertEqual(1, result.returncode)
+        self.assertIn("SessionEnd timeout must not exceed 3 seconds", result.stderr)
 
     def test_plugin_marketplace_exposes_the_root_plugin_from_git(self):
         manifest = json.loads(

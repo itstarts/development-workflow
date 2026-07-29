@@ -10,7 +10,7 @@ import re
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 
 STATE_DIRECTORY_ENV = "DW_COLLABORATION_GUARD_STATE_DIR"
@@ -338,6 +338,265 @@ def handle_subagent_stop(
 def handle_stop(state: dict[str, Any]) -> None:
     if state.get("expected") in {"followup", "followup_inflight", "wait", "verdict"}:
         block(expected_instruction(state), "Stop")
+    elif state.get("expected") == "uncertain":
+        reason = state.get("uncertainty_reason")
+        detail = f": {reason}" if isinstance(reason, str) and reason else ""
+        block(f"The reviewer collaboration lifecycle is uncertain{detail}.", "Stop")
+
+
+def decoded_json(value: object) -> object:
+    if not isinstance(value, str):
+        return value
+    try:
+        return json.loads(value)
+    except json.JSONDecodeError:
+        return value
+
+
+def current_turn_transcript_items(
+    payload: dict[str, Any]
+) -> tuple[list[dict[str, Any]], bool]:
+    transcript_path = payload.get("transcript_path")
+    turn_id = payload.get("turn_id")
+    if not isinstance(transcript_path, str) or not isinstance(turn_id, str):
+        return [], False
+    items: list[dict[str, Any]] = []
+    malformed = False
+    try:
+        lines = Path(transcript_path).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return [], False
+    for line in lines:
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            malformed = True
+            continue
+        if not isinstance(record, dict):
+            malformed = True
+            continue
+        item = record.get("payload")
+        metadata = (
+            item.get("internal_chat_message_metadata_passthrough")
+            if isinstance(item, dict)
+            else None
+        )
+        if (
+            record.get("type") == "response_item"
+            and isinstance(item, dict)
+            and isinstance(metadata, dict)
+            and metadata.get("turn_id") == turn_id
+        ):
+            items.append(item)
+    return items, malformed
+
+
+def transcript_call_arguments(item: dict[str, Any]) -> Optional[dict[str, Any]]:
+    arguments = decoded_json(item.get("arguments"))
+    return arguments if isinstance(arguments, dict) else None
+
+
+def transcript_call_result(
+    items: Sequence[dict[str, Any]], call_index: int, section_end: int
+) -> tuple[Optional[object], Optional[int]]:
+    call_id = items[call_index].get("call_id")
+    if not isinstance(call_id, str) or not call_id:
+        return None, None
+    for index in range(call_index + 1, section_end):
+        item = items[index]
+        if item.get("type") == "function_call_output" and item.get("call_id") == call_id:
+            return decoded_json(item.get("output")), index
+    return None, None
+
+
+def transcript_verdict(item: dict[str, Any], target: str) -> Optional[str]:
+    if item.get("type") != "agent_message" or item.get("author") != target:
+        return None
+    content = item.get("content")
+    if not isinstance(content, list):
+        return None
+    message = "\n".join(
+        block.get("text", "")
+        for block in content
+        if isinstance(block, dict) and isinstance(block.get("text"), str)
+    )
+    if "Message Type: FINAL_ANSWER" not in message:
+        return None
+    verdicts = set(VERDICT_PATTERN.findall(message))
+    return verdicts.pop() if len(verdicts) == 1 else "uncertain"
+
+
+def completed_transcript_call(
+    items: Sequence[dict[str, Any]],
+    names: set[str],
+    start: int,
+    end: int,
+    target: Optional[str] = None,
+) -> tuple[Optional[int], Optional[int]]:
+    for index in range(start, end):
+        item = items[index]
+        if item.get("type") != "function_call" or item.get("name") not in names:
+            continue
+        arguments = transcript_call_arguments(item)
+        if target is not None and (
+            not isinstance(arguments, dict) or arguments.get("target") != target
+        ):
+            continue
+        result, result_index = transcript_call_result(items, index, end)
+        if result_index is not None and not explicit_error(result):
+            return index, result_index
+    return None, None
+
+
+def first_transcript_call(
+    items: Sequence[dict[str, Any]], names: set[str], start: int, end: int
+) -> Optional[tuple[int, Optional[dict[str, Any]], object, Optional[int]]]:
+    for index in range(start, end):
+        item = items[index]
+        if item.get("type") != "function_call" or item.get("name") not in names:
+            continue
+        result, result_index = transcript_call_result(items, index, end)
+        return index, transcript_call_arguments(item), result, result_index
+    return None
+
+
+def audit_transcript_reviewer_section(
+    items: Sequence[dict[str, Any]], spawn_index: int, section_end: int
+) -> Optional[str]:
+    result, spawn_result_index = transcript_call_result(items, spawn_index, section_end)
+    target = structured_target(result)
+    if target is None or spawn_result_index is None:
+        return (
+            "Reviewer spawn_agent was visible in the current-turn transcript, but its "
+            "structured canonical target could not be correlated."
+        )
+
+    verdict_start = spawn_result_index + 1
+    action_start = spawn_result_index + 1
+    while verdict_start < section_end or action_start < section_end:
+        verdict_index: Optional[int] = None
+        verdict: Optional[str] = None
+        for index in range(verdict_start, section_end):
+            candidate = transcript_verdict(items[index], target)
+            if candidate is not None:
+                verdict_index = index
+                verdict = candidate
+                break
+
+        followup_names = FOLLOWUP_TOOLS | WRONG_FOLLOWUP_TOOLS
+        before_verdict_end = verdict_index if verdict_index is not None else section_end
+        if first_transcript_call(
+            items, followup_names, action_start, before_verdict_end
+        ) is not None:
+            return (
+                f"An unexpected followup_task for reviewer {target} occurred before "
+                "CHANGES_REQUESTED established the follow-up phase."
+            )
+
+        followup: Optional[
+            tuple[int, Optional[dict[str, Any]], object, Optional[int]]
+        ] = None
+        if verdict_index is not None:
+            followup = first_transcript_call(
+                items, followup_names, verdict_index + 1, section_end
+            )
+        phase_end = followup[0] if followup is not None else section_end
+
+        wait_index, wait_result_index = completed_transcript_call(
+            items, WAIT_TOOLS, action_start, phase_end
+        )
+        if wait_index is None or wait_result_index is None:
+            return (
+                "Call collaboration.wait_agent directly and wait for the reviewer "
+                f"bound to {target}; the current-turn transcript does not contain a "
+                "correlated completed wait for this review phase."
+            )
+        if verdict is None:
+            return (
+                "Call collaboration.wait_agent directly again; the reviewer bound to "
+                f"{target} has no explicit final verdict in the current-turn transcript."
+            )
+        if verdict == "uncertain":
+            return (
+                f"The reviewer bound to {target} returned an ambiguous final verdict; "
+                "the transcript fallback cannot establish approval."
+            )
+        if verdict in {"APPROVED", "BLOCKED"}:
+            if followup is not None:
+                return (
+                    f"An unexpected followup_task for reviewer {target} occurred after "
+                    f"the terminal {verdict} verdict."
+                )
+            return None
+        if followup is None:
+            return (
+                "Call collaboration.followup_task directly with target="
+                f"{target}; CHANGES_REQUESTED is unresolved in the current-turn transcript."
+            )
+        followup_index, followup_arguments, followup_result, followup_result_index = (
+            followup
+        )
+        if items[followup_index].get("name") not in FOLLOWUP_TOOLS:
+            return (
+                "The first follow-up after CHANGES_REQUESTED was not a direct "
+                "collaboration.followup_task; the transcript lifecycle is uncertain."
+            )
+        if (
+            not isinstance(followup_arguments, dict)
+            or followup_arguments.get("target") != target
+        ):
+            return (
+                "The first followup_task after CHANGES_REQUESTED did not use the bound "
+                f"reviewer target {target}; the transcript lifecycle is uncertain."
+            )
+        if followup_result_index is None:
+            return (
+                "The first followup_task after CHANGES_REQUESTED has no correlated "
+                "result; the transcript lifecycle is uncertain."
+            )
+        if explicit_error(followup_result):
+            return (
+                "The first followup_task after CHANGES_REQUESTED failed explicitly; "
+                "the transcript lifecycle remains uncertain and a later retry cannot "
+                "establish approval."
+            )
+        verdict_start = followup_index + 1
+        action_start = followup_result_index + 1
+
+    return (
+        "The reviewer collaboration lifecycle is incomplete in the current-turn "
+        "transcript."
+    )
+
+
+def handle_stop_transcript(payload: dict[str, Any]) -> None:
+    items, malformed = current_turn_transcript_items(payload)
+    reviewer_spawns: list[int] = []
+    for index, item in enumerate(items):
+        if item.get("type") != "function_call" or item.get("name") not in SPAWN_TOOLS:
+            continue
+        arguments = transcript_call_arguments(item)
+        if reviewer_request(arguments):
+            reviewer_spawns.append(index)
+    if not reviewer_spawns:
+        return
+    if malformed:
+        block(
+            "A reviewer spawn was found, but the transcript contains malformed JSONL; "
+            "the fallback audit cannot establish a complete lifecycle.",
+            "Stop",
+        )
+        return
+    for position, spawn_index in enumerate(reviewer_spawns):
+        section_end = (
+            reviewer_spawns[position + 1]
+            if position + 1 < len(reviewer_spawns)
+            else len(items)
+        )
+        reason = audit_transcript_reviewer_section(items, spawn_index, section_end)
+        if reason is not None:
+            block(reason, "Stop")
+            return
 
 
 def handle_pre(payload: dict[str, Any], path: Path, state: dict[str, Any]) -> None:
@@ -394,7 +653,10 @@ def main() -> int:
     elif event == "SubagentStop":
         handle_subagent_stop(payload, path, state)
     elif event == "Stop":
-        handle_stop(state)
+        if state:
+            handle_stop(state)
+        else:
+            handle_stop_transcript(payload)
     return 0
 
 

@@ -34,6 +34,85 @@ class CollaborationGuardTests(unittest.TestCase):
             **fields,
         }
 
+    def write_transcript(self, path: Path, items: list[object]) -> None:
+        path.write_text(
+            "".join(json.dumps(item) + "\n" for item in items),
+            encoding="utf-8",
+        )
+
+    def transcript_item(self, payload: dict, turn_id: str = "turn-fixture") -> dict:
+        payload = dict(payload)
+        payload["internal_chat_message_metadata_passthrough"] = {
+            "turn_id": turn_id
+        }
+        return {"type": "response_item", "payload": payload}
+
+    def transcript_call(
+        self, name: str, call_id: str, arguments: dict, turn_id: str = "turn-fixture"
+    ) -> dict:
+        return self.transcript_item(
+            {
+                "type": "function_call",
+                "name": name,
+                "call_id": call_id,
+                "arguments": json.dumps(arguments),
+            },
+            turn_id,
+        )
+
+    def transcript_output(
+        self, call_id: str, output: object, turn_id: str = "turn-fixture"
+    ) -> dict:
+        return self.transcript_item(
+            {
+                "type": "function_call_output",
+                "call_id": call_id,
+                "output": json.dumps(output),
+            },
+            turn_id,
+        )
+
+    def transcript_verdict(
+        self, target: str, verdict: str, turn_id: str = "turn-fixture"
+    ) -> dict:
+        return self.transcript_item(
+            {
+                "type": "agent_message",
+                "author": target,
+                "recipient": "/root",
+                "content": [
+                    {
+                        "type": "input_text",
+                        "text": (
+                            "Message Type: FINAL_ANSWER\n"
+                            "Task name: /root\n"
+                            f"Sender: {target}\n"
+                            f"Payload:\n{verdict}"
+                        ),
+                    }
+                ],
+            },
+            turn_id,
+        )
+
+    def transcript_spawn(self, call_id: str = "spawn-call") -> list[dict]:
+        return [
+            self.transcript_call(
+                "spawn_agent",
+                call_id,
+                {"task_name": "reviewer_fixture", "agent_type": "reviewer"},
+            ),
+            self.transcript_output(call_id, {"task_name": TARGET}),
+        ]
+
+    def transcript_wait(self, call_id: str = "wait-call") -> list[dict]:
+        return [
+            self.transcript_call("wait_agent", call_id, {"timeout_ms": 120000}),
+            self.transcript_output(
+                call_id, {"message": "Wait completed.", "timed_out": False}
+            ),
+        ]
+
     def bind_reviewer(self, state_directory: Path) -> None:
         completed = self.run_hook(
             self.payload(
@@ -522,6 +601,324 @@ class CollaborationGuardTests(unittest.TestCase):
             self.assertEqual("", completed.stdout)
             self.assertEqual("preserve\n", unrelated.read_text(encoding="utf-8"))
             self.assertEqual([unrelated], list(state_directory.iterdir()))
+
+    def test_stop_accepts_a_complete_reviewer_lifecycle_recovered_from_transcript(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(
+                transcript,
+                [
+                    *self.transcript_spawn(),
+                    *self.transcript_wait(),
+                    self.transcript_verdict(TARGET, "APPROVED"),
+                ],
+            )
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        self.assertEqual("", completed.stdout)
+
+    def test_stop_blocks_transcript_reviewer_verdict_without_direct_wait(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(
+                transcript,
+                [
+                    *self.transcript_spawn(),
+                    self.transcript_verdict(TARGET, "APPROVED"),
+                ],
+            )
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        output = json.loads(completed.stdout)
+        self.assertEqual("block", output["decision"])
+        self.assertIn("collaboration.wait_agent", output["reason"])
+
+    def test_stop_requires_transcript_followup_after_changes_requested(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(
+                transcript,
+                [
+                    *self.transcript_spawn(),
+                    *self.transcript_wait(),
+                    self.transcript_verdict(TARGET, "CHANGES_REQUESTED"),
+                ],
+            )
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        output = json.loads(completed.stdout)
+        self.assertEqual("block", output["decision"])
+        self.assertIn("collaboration.followup_task", output["reason"])
+        self.assertIn(TARGET, output["reason"])
+
+    def test_stop_accepts_transcript_followup_wait_and_approval(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(
+                transcript,
+                [
+                    *self.transcript_spawn(),
+                    *self.transcript_wait("initial-wait"),
+                    self.transcript_verdict(TARGET, "CHANGES_REQUESTED"),
+                    self.transcript_call(
+                        "followup_task",
+                        "followup-call",
+                        {"target": TARGET, "message": "Review the correction."},
+                    ),
+                    self.transcript_output("followup-call", {}),
+                    *self.transcript_wait("followup-wait"),
+                    self.transcript_verdict(TARGET, "APPROVED"),
+                ],
+            )
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        self.assertEqual("", completed.stdout)
+
+    def test_stop_blocks_transcript_followup_before_changes_requested(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(
+                transcript,
+                [
+                    *self.transcript_spawn(),
+                    *self.transcript_wait(),
+                    self.transcript_call(
+                        "followup_task",
+                        "early-followup",
+                        {"target": TARGET, "message": "Review again."},
+                    ),
+                    self.transcript_output("early-followup", {}),
+                    self.transcript_verdict(TARGET, "APPROVED"),
+                ],
+            )
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        output = json.loads(completed.stdout)
+        self.assertEqual("block", output["decision"])
+        self.assertIn("unexpected", output["reason"])
+
+    def test_stop_keeps_failed_transcript_followup_uncertain_after_retry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(
+                transcript,
+                [
+                    *self.transcript_spawn(),
+                    *self.transcript_wait("initial-wait"),
+                    self.transcript_verdict(TARGET, "CHANGES_REQUESTED"),
+                    self.transcript_call(
+                        "followup_task",
+                        "failed-followup",
+                        {"target": TARGET, "message": "Review the correction."},
+                    ),
+                    self.transcript_output("failed-followup", {"isError": True}),
+                    self.transcript_call(
+                        "followup_task",
+                        "retried-followup",
+                        {"target": TARGET, "message": "Retry review."},
+                    ),
+                    self.transcript_output("retried-followup", {}),
+                    *self.transcript_wait("followup-wait"),
+                    self.transcript_verdict(TARGET, "APPROVED"),
+                ],
+            )
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        output = json.loads(completed.stdout)
+        self.assertEqual("block", output["decision"])
+        self.assertIn("failed explicitly", output["reason"])
+
+    def test_stop_rejects_wrong_namespace_transcript_followup(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(
+                transcript,
+                [
+                    *self.transcript_spawn(),
+                    *self.transcript_wait("initial-wait"),
+                    self.transcript_verdict(TARGET, "CHANGES_REQUESTED"),
+                    self.transcript_call(
+                        "functions.followup_task",
+                        "wrong-followup",
+                        {"target": TARGET, "message": "Review the correction."},
+                    ),
+                    self.transcript_output("wrong-followup", {}),
+                    *self.transcript_wait("followup-wait"),
+                    self.transcript_verdict(TARGET, "APPROVED"),
+                ],
+            )
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        output = json.loads(completed.stdout)
+        self.assertEqual("block", output["decision"])
+        self.assertIn("direct collaboration.followup_task", output["reason"])
+
+    def test_stop_accepts_verdict_before_transcript_followup_result(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(
+                transcript,
+                [
+                    *self.transcript_spawn(),
+                    *self.transcript_wait("initial-wait"),
+                    self.transcript_verdict(TARGET, "CHANGES_REQUESTED"),
+                    self.transcript_call(
+                        "followup_task",
+                        "followup-call",
+                        {"target": TARGET, "message": "Review the correction."},
+                    ),
+                    self.transcript_verdict(TARGET, "APPROVED"),
+                    self.transcript_output("followup-call", {}),
+                    *self.transcript_wait("followup-wait"),
+                ],
+            )
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        self.assertEqual("", completed.stdout)
+
+    def test_stop_ignores_reviewer_lifecycle_from_a_different_turn(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(
+                transcript,
+                [
+                    *[
+                        self.transcript_item(item["payload"], "previous-turn")
+                        for item in self.transcript_spawn()
+                    ],
+                    self.transcript_verdict(
+                        TARGET, "CHANGES_REQUESTED", "previous-turn"
+                    ),
+                ],
+            )
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        self.assertEqual("", completed.stdout)
+
+    def test_stop_fails_closed_on_non_object_transcript_record_after_reviewer_spawn(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state_directory = Path(directory) / "state"
+            transcript = Path(directory) / "rollout.jsonl"
+            self.write_transcript(transcript, [*self.transcript_spawn(), []])
+
+            completed = self.run_hook(
+                self.payload(
+                    "Stop",
+                    turn_id="turn-fixture",
+                    transcript_path=str(transcript),
+                    stop_hook_active=False,
+                    last_assistant_message="Done.",
+                ),
+                state_directory,
+            )
+
+        self.assertEqual(0, completed.returncode, completed.stderr)
+        output = json.loads(completed.stdout)
+        self.assertEqual("block", output["decision"])
+        self.assertIn("malformed JSONL", output["reason"])
 
 
 def completed_text(completed: subprocess.CompletedProcess[str]) -> str:

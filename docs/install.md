@@ -13,15 +13,15 @@
 仓库根目录的 `.agents/plugins/marketplace.json` 把六个 skill 作为一个 `development-workflow` plugin bundle 发布。先添加 repo marketplace，再安装 plugin：
 
 ```bash
-codex plugin marketplace add itstarts/development-workflow --ref v0.1.10
+codex plugin marketplace add itstarts/development-workflow --ref v0.1.11
 codex plugin add development-workflow@development-workflow
 ```
 
-当前稳定版本为 `v0.1.10`，catalog 和 plugin entry 均固定到同一个已验证 tag。`codex plugin marketplace add ... --ref <tag>` 只固定 marketplace catalog 的快照，不能覆盖 entry 自己的 plugin Git ref。发布后续不可变 tag 时，维护者必须先把 `.agents/plugins/marketplace.json` 中的 `source.ref` 更新为与 manifest 版本一致的 tag，完成候选验证后再创建该 tag；使用者随后以同一个 `--ref <tag>` 添加 catalog。
+当前稳定版本为 `v0.1.11`，catalog 和 plugin entry 均固定到同一个已验证 tag。`codex plugin marketplace add ... --ref <tag>` 只固定 marketplace catalog 的快照，不能覆盖 entry 自己的 plugin Git ref。发布后续不可变 tag 时，维护者必须先把 `.agents/plugins/marketplace.json` 中的 `source.ref` 更新为与 manifest 版本一致的 tag，完成候选验证后再创建该 tag；使用者随后以同一个 `--ref <tag>` 添加 catalog。
 
 安装完成后启动新的 Codex 会话，使 plugin、skill 和 Hook 重新加载，并在 Codex 要求时确认信任该 Hook。以上命令会修改当前用户的 Codex marketplace 和 plugin 安装状态；只在明确希望安装完整 bundle 时执行。
 
-完整 plugin 的 reviewer 协作 Hook 只在运行时实际覆盖对应本地 function tool 时生效。它对已覆盖的调用执行失败关闭：复审必须使用已绑定 target 的直接 `collaboration.followup_task`，随后直接使用 `collaboration.wait_agent`；误用 `functions.wait` 会被拒绝，未完成的协作步骤会由 `Stop` 阻止假完成。单独通过 `skill-installer` 安装 skill 不会安装这个 Hook。
+完整 plugin 的 reviewer 协作 Hook 对运行时已覆盖的本地 function tool 执行调用前后的失败关闭：复审必须使用已绑定 target 的直接 `collaboration.followup_task`，随后直接使用 `collaboration.wait_agent`；误用 `functions.wait` 会被拒绝。若专业 collaboration tool 未触发这些 Hook 事件且当前 session 没有持久化 guard state，`Stop` 会改为审计当前 turn 的 transcript，并在缺少可关联的 direct follow-up、wait 或明确 verdict 时阻止假完成。transcript 格式不是稳定公共契约，因此这项收尾兜底不能提供调用前拦截，也不能替代新会话中的真实覆盖验证。单独通过 `skill-installer` 安装 skill 不会安装这个 Hook。
 
 ## 通过 skill-installer 安装全部 skill
 
@@ -29,7 +29,7 @@ codex plugin add development-workflow@development-workflow
 python3 \
   "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
   --repo itstarts/development-workflow \
-  --ref v0.1.10 \
+  --ref v0.1.11 \
   --path \
     skills/routing-development-workflows \
     skills/creating-product-requirements \
@@ -49,7 +49,7 @@ python3 \
 python3 \
   "${CODEX_HOME:-$HOME/.codex}/skills/.system/skill-installer/scripts/install-skill-from-github.py" \
   --repo itstarts/development-workflow \
-  --ref v0.1.10 \
+  --ref v0.1.11 \
   --path skills/creating-product-requirements
 ```
 

@@ -2,6 +2,13 @@
 
 本项目遵循语义化版本。六个 skill 共享 plugin 版本；每个版本分别记录 skill 与集成契约变化。
 
+## 0.1.11 - 2026-07-29
+
+### Repository
+
+- reviewer 协作 Hook 在专业 collaboration tool 未触发 Hook 事件且当前 session 没有持久化 guard state 时，由 `Stop` 审计当前 turn transcript，恢复 reviewer target、direct wait、复审 follow-up 和最终 verdict 门禁。
+- `SessionEnd` Hook 超时收敛到运行时支持的 3 秒上限，并由仓库 validator 固定该兼容边界。
+
 ## 0.1.10 - 2026-07-29
 
 ### Repository
