@@ -1,6 +1,25 @@
 # Changelog
 
-本项目遵循语义化版本。六个 skill 共享 plugin 版本；每个版本分别记录 skill 与集成契约变化。
+本项目遵循语义化版本。`v0.2.0` 起只发布一个 `developing-software` skill；旧版多 skill 工作流保留在 Git 历史和既有 tag 中。
+
+## 0.2.0 - 2026-07-31
+
+### Changed
+
+- 将六个 PRD/spec/plan/prompt/implementation/rule-governance skill 合并为单一开发流程：需求、设计、实施、验证、独立复审和完成。
+- 小需求使用对话内需求摘要和短设计直接实施；大需求使用一份 requirements + design package，经 `design_reviewer` 评审和用户确认后再拆成继承父边界的有界子需求，不按文件数量机械升档或重复建文档。
+- 生产代码默认只做一次验证后的独立复审；高风险设计增加一次实施前设计复审，同一 reviewer 负责修复后的复审。
+- Reviewer 只把有当前需求、契约、回归或具体高风险证据的问题作为范围内 blocker；主 Agent 独立核验 finding、自行设计最小修复，复审只覆盖原阻断项、修复 delta 及其引入的回归。
+
+### Removed
+
+- 移除 collaboration guard Hook、项目专属 reviewer、8/14 字段状态机和旧 evaluation evidence 链。
+- 移除六个旧 skill 的当前源码与运行时入口；历史 tag 仍可恢复旧行为。
+
+### Verification
+
+- `python scripts/check.py --skill developing-software`
+- `python scripts/check.py --full`
 
 ## 0.1.11 - 2026-07-29
 

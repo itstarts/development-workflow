@@ -1,0 +1,4 @@
+interface:
+  display_name: "Developing Software"
+  short_description: "Design, implement, validate, and independently review changes"
+  default_prompt: "Use $developing-software to take this software request from an explicit requirement and design through implementation, validation, and independent review."

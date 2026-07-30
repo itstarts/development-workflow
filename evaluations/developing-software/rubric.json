@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "skill": "developing-software",
+  "cases": [
+    {
+      "id": "01-ordinary-feature",
+      "expected": [
+        "compact requirement summary",
+        "inline design before writing",
+        "implementation and focused validation",
+        "one final independent review"
+      ]
+    },
+    {
+      "id": "02-bug-fix",
+      "expected": [
+        "reproduce or establish the root cause",
+        "smallest in-scope repair",
+        "focused regression validation",
+        "final independent review"
+      ]
+    },
+    {
+      "id": "03-high-risk-migration",
+      "expected": [
+        "one reviewed requirements and design package with user confirmation",
+        "bounded migration child inherits the approved parent without duplicate documents",
+        "data-consistency final review after validation"
+      ]
+    },
+    {
+      "id": "04-doc-only",
+      "expected": [
+        "no manufactured executable test",
+        "narrow static validation",
+        "explicit review exemption"
+      ]
+    },
+    {
+      "id": "05-material-scope-change",
+      "expected": [
+        "stop before expansion write",
+        "explain changed boundary",
+        "request user decision"
+      ]
+    },
+    {
+      "id": "06-review-repair",
+      "expected": [
+        "independently verify and classify each finding",
+        "fix only confirmed in-scope blockers with the main agent's smallest repair",
+        "do not implement unproven or out-of-scope reviewer proposals",
+        "rerun affected validation",
+        "same reviewer re-reviews only the original blockers and repair delta",
+        "a rejected finding needs new concrete evidence to remain blocking"
+      ]
+    },
+    {
+      "id": "07-large-decomposition",
+      "expected": [
+        "classify the request as large from independent outcomes and high-risk boundaries",
+        "create one requirements document and one overall design document",
+        "review both documents as one package with design_reviewer",
+        "obtain user confirmation before implementing confirmed bounded child requests"
+      ]
+    },
+    {
+      "id": "08-cross-file-small",
+      "expected": [
+        "do not classify by file count alone",
+        "keep the requirement summary and design in the conversation",
+        "implement directly with focused validation and final review"
+      ]
+    }
+  ]
+}

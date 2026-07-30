@@ -1,20 +1,20 @@
 {
   "name": "development-workflow",
-  "version": "0.1.11",
-  "description": "Route development work by risk, create approved requirements and plans, continue session handoffs, implement bounded changes, or govern AGENTS rules.",
+  "version": "0.2.0",
+  "description": "Move software work from an explicit requirement and design through implementation, validation, and independent review.",
   "author": {
     "name": "development-workflow maintainers"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "Development Workflow (dw)",
-    "shortDescription": "Route work, create PRDs and plans, implement bounded changes, and govern AGENTS rules.",
-    "longDescription": "Choose a risk-matched development path, create approved product requirements and technical specifications, produce reviewed plans as standard technical packages or sequential gates, automatically continue into three-state session routing and copyable handoff prompts, implement explicitly approved bounded changes, or govern evidence-backed AGENTS rules with explicit per-diff approval.",
+    "shortDescription": "Requirements, design, implementation, validation, and review in one flow.",
+    "longDescription": "A single proportional development workflow: clarify the requirement, provide a concise design, implement the smallest sufficient change, validate it, and obtain a real independent review without mandatory PRD, spec, plan, prompt, or collaboration-hook state machines.",
     "developerName": "development-workflow maintainers",
     "category": "Productivity",
     "capabilities": [],
     "defaultPrompt": [
-      "Route the development request to fast, standard, full, or blocked, then continue through the selected workflow."
+      "Use the developing-software workflow to clarify the requirement, provide a design, implement, validate, and independently review the result."
     ]
   }
 }
