@@ -36,6 +36,17 @@ class RepositoryContractTests(unittest.TestCase):
             sorted(path.name for path in (ROOT / "skills").iterdir() if path.is_dir()),
         )
 
+    def test_project_rules_require_evidence_before_reporting_version_mismatch(self) -> None:
+        text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        for marker in (
+            "源码仓库与正式安装副本、插件缓存位于不同路径是正常状态",
+            "不得仅凭路径差异判断版本不一致",
+            "manifest 版本",
+            "固定 ref/tag",
+            "文件内容比较",
+        ):
+            self.assertIn(marker, text)
+
     def test_public_workflow_keeps_quality_without_old_pipeline(self) -> None:
         texts = [
             (ROOT / "README.md").read_text(encoding="utf-8"),
